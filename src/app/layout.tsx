@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa" dir="rtl" className={`${vazir.variable} ${vazir.className}`}>
       <body className={vazir.className}>
         <Providers>{children}</Providers>
-        <p className="pointer-events-none fixed inset-x-0 bottom-1 z-20 text-center text-[11px] font-semibold text-muted">نسخه {packageJson.version}</p>
+        <p className="bg-[#101826] py-2 text-center text-xs font-bold text-[#e0b15a]">نسخه {packageJson.version}</p>
       </body>
     </html>
   );

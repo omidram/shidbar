@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { EnamadSeal } from "@/components/shidbar/enamad";
 import { api, formatApiError } from "@/lib/api";
 
 export default function Page() {
@@ -23,8 +24,9 @@ export default function Page() {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f4f7fb] px-4 text-slate-900" style={{ colorScheme: "light" }}>
-      <form className="w-full max-w-md rounded-3xl bg-white p-8 shadow" onSubmit={(event) => void onSubmit(event)}>
+    <main className="grid min-h-screen place-items-center bg-[radial-gradient(circle_at_top,#123a73_0%,#101826_42%,#f4f7fb_42%)] px-4 py-10 text-slate-900" style={{ colorScheme: "light" }}>
+      <div className="grid w-full max-w-md justify-items-center gap-6">
+      <form className="w-full rounded-3xl border border-[#e0b15a]/30 bg-white p-8 shadow-[0_20px_50px_rgba(16,24,38,0.18)]" onSubmit={(event) => void onSubmit(event)}>
         <Link href="/" className="inline-flex">
           <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto object-contain" />
         </Link>
@@ -38,10 +40,12 @@ export default function Page() {
           رمز عبور
           <input className="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 font-normal" type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" required />
         </label>
-        <button type="submit" disabled={loading} className="mt-6 w-full rounded-xl bg-[#0c4da2] py-3 font-bold text-white">
+        <button type="submit" disabled={loading} className="mt-6 w-full rounded-xl bg-[#0c4da2] py-3 font-black text-white shadow-[0_10px_24px_rgba(12,77,162,0.35)] hover:bg-[#1560c4] disabled:opacity-70">
           {loading ? "در حال ورود…" : "ادامه"}
         </button>
       </form>
+      <EnamadSeal />
+      </div>
     </main>
   );
 }

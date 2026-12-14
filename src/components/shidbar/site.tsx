@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { groups, marketingNav, services, type NavItem } from "@/components/shidbar/catalog";
+import { EnamadSeal } from "@/components/shidbar/enamad";
 import { SUPPORT_PHONES } from "@/lib/support-phones";
 
 type Lang = "fa" | "en";
@@ -120,7 +121,7 @@ function labelOf(item: { fa: string; en: string }, lang: Lang) {
 function DesktopNav({ lang, open, setOpen }: { lang: Lang; open: string | null; setOpen: (href: string | null) => void }) {
   const pathname = usePathname();
   return (
-    <nav className="mx-auto hidden max-w-6xl flex-wrap items-center gap-1 px-4 lg:flex">
+    <nav className="mx-auto hidden w-full max-w-6xl flex-wrap items-center gap-1.5 px-4 py-2 lg:flex">
       {marketingNav().map((item) => (
         <div
           key={item.href}
@@ -132,14 +133,14 @@ function DesktopNav({ lang, open, setOpen }: { lang: Lang; open: string | null; 
             <Link
               href={item.href}
               aria-current={pathname === item.href ? "page" : undefined}
-              className={`rounded-full px-3 py-2 text-[13px] font-semibold leading-5 ${pathname === item.href ? "bg-[#141b27] text-[#f7f1e6]" : "text-[#172033] hover:bg-white"}`}
+              className={`rounded-full px-3 py-1.5 text-[13px] font-bold leading-5 transition ${pathname === item.href ? "bg-[#0c4da2] text-white shadow-[0_6px_16px_rgba(12,77,162,0.28)]" : "text-[#172033] hover:bg-[#e0b15a]/20 hover:text-[#0c4da2]"}`}
             >
               {labelOf(item, lang)}
             </Link>
             {item.children ? (
               <button
                 type="button"
-                className="grid h-7 w-7 place-items-center rounded-md text-[#172033]/70 hover:bg-[#f4f0e8]"
+                className="grid h-7 w-7 place-items-center rounded-full text-[#0c4da2] hover:bg-[#e0b15a]/25"
                 aria-expanded={open === item.href}
                 aria-label={`${labelOf(item, lang)}`}
                 onClick={() => setOpen(open === item.href ? null : item.href)}
@@ -157,9 +158,9 @@ function DesktopNav({ lang, open, setOpen }: { lang: Lang; open: string | null; 
 
 function MenuPanel({ lang, items }: { lang: Lang; items: NonNullable<NavItem["children"]> }) {
   return (
-    <div className="absolute start-0 top-full z-50 w-80 rounded-2xl border border-[#e6dfd2] bg-white p-2 shadow-[0_18px_50px_rgba(20,27,39,0.12)]">
+    <div className="absolute start-0 top-full z-50 w-80 rounded-2xl border border-[#e0b15a]/40 bg-white p-2 shadow-[0_18px_50px_rgba(16,24,38,0.16)]">
       {items.map((child) => (
-        <Link key={child.href} href={child.href} className="block rounded-xl px-3 py-2.5 text-sm leading-6 text-[#172033] hover:bg-[#f4f0e8]">
+        <Link key={child.href} href={child.href} className="block rounded-xl px-3 py-2.5 text-sm font-semibold leading-6 text-[#172033] hover:bg-[#0c4da2] hover:text-white">
           {labelOf(child, lang)}
         </Link>
       ))}
@@ -207,7 +208,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <button type="button" className={`rounded-full px-2.5 py-1 text-xs font-bold ${lang === "en" ? "bg-white text-[#141b27]" : "text-white/60"}`} onClick={() => setLang("en")}>
                   EN
                 </button>
-                <Link href="/login" className="rounded-full bg-[#e0b15a] px-4 py-2 text-sm font-black text-[#141b27]">
+                <Link href="/login" className="rounded-full bg-[#e0b15a] px-4 py-2 text-sm font-black text-[#141b27] shadow-[0_8px_18px_rgba(224,177,90,0.35)] hover:bg-[#f0c56e]">
                   {lang === "fa" ? "ورود" : "Sign in"}
                 </Link>
                 <button type="button" className="rounded-full border border-white/20 px-3 py-1.5 text-sm font-bold lg:hidden" onClick={() => setMobile((value) => !value)}>
@@ -223,7 +224,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {marketingNav().map((item) => (
                 <div key={item.href} className="border-b border-[#e6dfd2]/80 last:border-0">
                   <div className="flex items-center justify-between">
-                    <Link href={item.href} className="px-2 py-3 text-sm font-bold">
+                    <Link href={item.href} className={`rounded-full px-3 py-2 text-sm font-bold ${pathname === item.href ? "bg-[#0c4da2] text-white" : "text-[#172033]"}`}>
                       {labelOf(item, lang)}
                     </Link>
                     {item.children ? (
@@ -240,7 +241,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   {item.children && open === item.href ? (
                     <div className="grid pb-2">
                       {item.children.map((child) => (
-                        <Link key={child.href} href={child.href} className="rounded-lg px-4 py-2 text-sm leading-6 text-[#172033]/80">
+                        <Link key={child.href} href={child.href} className="rounded-xl px-4 py-2 text-sm font-semibold leading-6 text-[#0c4da2] hover:bg-[#e0b15a]/20">
                           {labelOf(child, lang)}
                         </Link>
                       ))}
@@ -280,6 +281,9 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 {lang === "fa" ? "درخواست خدمات" : "Service request"}
               </Link>
             </div>
+          </div>
+          <div className="mx-auto mt-10 flex max-w-6xl border-t border-white/10 pt-6">
+            <EnamadSeal />
           </div>
         </footer>
       </div>
@@ -322,10 +326,10 @@ export function HomePage() {
             <h1 className="mt-4 max-w-xl text-4xl font-black leading-[1.35] md:text-5xl">{h.title}</h1>
             <p className="mt-5 max-w-xl text-lg leading-9 text-[#f7f1e6]/75">{h.body}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/request" className="rounded-full bg-[#d4b483] px-5 py-3 font-bold text-[#141b27]">
+              <Link href="/request" className="rounded-full bg-[#e0b15a] px-5 py-3 font-black text-[#141b27] shadow-[0_10px_24px_rgba(224,177,90,0.28)] hover:bg-[#f0c56e]">
                 {h.request}
               </Link>
-              <Link href="/login" className="rounded-full border border-white/20 px-5 py-3 font-bold">
+              <Link href="/login" className="rounded-full border border-[#e0b15a] bg-[#0c4da2] px-5 py-3 font-black text-white hover:bg-[#1560c4]">
                 {h.portal}
               </Link>
             </div>
