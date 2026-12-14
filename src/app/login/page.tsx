@@ -15,7 +15,7 @@ export default function Page() {
     setLoading(true);
     try {
       await api("/shidbar/login", { method: "POST", body: JSON.stringify({ username, password }) });
-      window.location.replace("/shidbar/panel");
+      window.location.replace("/panel");
     } catch (error) {
       toast.error(formatApiError(error, "ورود انجام نشد"));
       setLoading(false);
@@ -25,8 +25,8 @@ export default function Page() {
   return (
     <main className="grid min-h-screen place-items-center bg-[#f4f7fb] px-4 text-slate-900" style={{ colorScheme: "light" }}>
       <form className="w-full max-w-md rounded-3xl bg-white p-8 shadow" onSubmit={(event) => void onSubmit(event)}>
-        <Link href="/shidbar" className="inline-flex">
-          <img src="/shidro-logo.png" alt="شیدرو" className="h-16 w-auto rounded-lg bg-black object-contain" />
+        <Link href="/" className="inline-flex">
+          <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto object-contain" />
         </Link>
         <h1 className="mt-4 text-3xl font-black">ورود به شیدرو</h1>
         <p className="mt-2 text-sm leading-7 text-slate-500">مدیر و طرف‌های قرارداد با نام کاربری و رمزی که برایشان ساخته شده وارد می‌شوند.</p>
@@ -41,7 +41,6 @@ export default function Page() {
         <button type="submit" disabled={loading} className="mt-6 w-full rounded-xl bg-[#0c4da2] py-3 font-bold text-white">
           {loading ? "در حال ورود…" : "ادامه"}
         </button>
-        <p className="mt-4 text-xs leading-6 text-slate-500">مدیر: admin / admin123</p>
       </form>
     </main>
   );

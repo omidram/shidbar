@@ -13,7 +13,7 @@ export default function Page() {
     <TextPage
       title={service.title[lang]}
       paragraphs={service.body[lang]}
-      action={{ href: "/shidbar/request", label: lang === "fa" ? "درخواست این خدمت" : "Request this service" }}
+      action={{ href: "/request", label: lang === "fa" ? "درخواست این خدمت" : "Request this service" }}
     />
   );
 }

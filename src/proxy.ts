@@ -1,30 +1,20 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-const PANEL = /^\/shidbar\/(panel|print)(\/|$)/;
-const SHIDBAR = /^\/shidbar(\/|$)/;
-const API = /^\/api\/v1\/shidbar(\/|$)/;
-const SHARED = /^\/(_next|favicon|health)(\/|$)/;
-
-function isShidbar(pathname: string) {
-  return SHIDBAR.test(pathname) || API.test(pathname);
-}
-
-function isShared(pathname: string) {
-  return SHARED.test(pathname) || /\.[a-z0-9]+$/i.test(pathname);
-}
+const PANEL = /^\/(panel|print)(\/|$)/;
+const LEGACY = /^\/shidbar(\/|$)/;
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/" || (!isShidbar(pathname) && !isShared(pathname))) {
+  if (LEGACY.test(pathname)) {
     const url = request.nextUrl.clone();
-    url.pathname = "/shidbar";
-    url.search = "";
+    const next = pathname.replace(/^\/shidbar/, "") || "/";
+    url.pathname = next.startsWith("/") ? next : `/${next}`;
     return NextResponse.redirect(url);
   }
   if (PANEL.test(pathname) && !request.cookies.get("sb_session")) {
     const url = request.nextUrl.clone();
-    url.pathname = "/shidbar/login";
+    url.pathname = "/login";
     url.searchParams.set("next", pathname);
     return NextResponse.redirect(url);
   }

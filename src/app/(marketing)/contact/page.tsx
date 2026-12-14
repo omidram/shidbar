@@ -12,7 +12,7 @@ export default function Page() {
         ...SUPPORT_PHONES.map((phone) => phone),
         "درخواست کتبی را از صفحه درخواست خدمات بفرستید تا در پنل مدیر دیده شود.",
       ]}
-      action={{ href: "/shidbar/request", label: "درخواست خدمات" }}
+      action={{ href: "/request", label: "درخواست خدمات" }}
     />
   );
 }

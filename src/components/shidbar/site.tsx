@@ -39,7 +39,7 @@ const home = {
   en: {
     kicker: "Supplier logistics",
     title: "From registration to proof of arrival, on one desk.",
-    body: "Shidbar runs the warehouse and the distribution, and keeps each supplier clear on the bijak, the stock, the driver and the arrival.",
+    body: "Shidro runs the warehouse and the distribution, and keeps each supplier clear on the bijak, the stock, the driver and the arrival.",
     request: "Request a service",
     portal: "Supplier sign-in",
     stepsTitle: "Three stops, not one crowded table",
@@ -120,7 +120,7 @@ function labelOf(item: { fa: string; en: string }, lang: Lang) {
 function DesktopNav({ lang, open, setOpen }: { lang: Lang; open: string | null; setOpen: (href: string | null) => void }) {
   const pathname = usePathname();
   return (
-    <nav className="mx-auto hidden max-w-6xl flex-wrap items-center gap-0.5 px-3 lg:flex">
+    <nav className="mx-auto hidden max-w-6xl flex-wrap items-center gap-1 px-4 lg:flex">
       {marketingNav().map((item) => (
         <div
           key={item.href}
@@ -132,7 +132,7 @@ function DesktopNav({ lang, open, setOpen }: { lang: Lang; open: string | null; 
             <Link
               href={item.href}
               aria-current={pathname === item.href ? "page" : undefined}
-              className={`rounded-lg px-2.5 py-3 text-[13px] font-semibold leading-5 ${pathname === item.href ? "text-[#8d6a2f]" : "text-[#172033] hover:text-[#8d6a2f]"}`}
+              className={`rounded-full px-3 py-2 text-[13px] font-semibold leading-5 ${pathname === item.href ? "bg-[#141b27] text-[#f7f1e6]" : "text-[#172033] hover:bg-white"}`}
             >
               {labelOf(item, lang)}
             </Link>
@@ -188,26 +188,35 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <LangContext.Provider value={{ lang, t, setLang }}>
       <div dir={lang === "fa" ? "rtl" : "ltr"} className="min-h-screen bg-[#f7f4ee] text-[#172033]" style={{ colorScheme: "light" }}>
-        <header className="sticky top-0 z-40 border-b border-[#e6dfd2] bg-[#f7f4ee]/95 backdrop-blur">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-            <Link href="/shidbar" className="inline-flex items-center">
-              <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto rounded-lg bg-black object-contain" />
-            </Link>
-            <div className="flex items-center gap-3 text-sm">
-              <a href={`tel:${SUPPORT_PHONES[0]}`} className="hidden font-semibold text-[#172033] sm:inline">
-                {SUPPORT_PHONES[0]}
-              </a>
-              <button type="button" className={lang === "fa" ? "font-bold text-[#8d6a2f]" : "text-[#172033]/60"} onClick={() => setLang("fa")}>
-                فارسی
-              </button>
-              <button type="button" className={lang === "en" ? "font-bold text-[#8d6a2f]" : "text-[#172033]/60"} onClick={() => setLang("en")}>
-                English
-              </button>
-              <button type="button" className="rounded-lg border border-[#e6dfd2] px-3 py-1.5 font-bold lg:hidden" onClick={() => setMobile((value) => !value)}>
-                {t.menu}
-              </button>
+        <header className="sticky top-0 z-40 shadow-[0_10px_30px_rgba(16,24,38,0.08)]">
+          <div className="bg-[#101826] text-white">
+            <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-1.5">
+              <Link href="/" className="shrink-0">
+                <img src="/shidro-logo.png" alt="شیدرو" className="h-16 w-auto object-contain sm:h-[4.5rem]" />
+              </Link>
+              <div className="ms-auto flex items-center gap-2">
+                <a href={`tel:${SUPPORT_PHONES[0]}`} className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-semibold text-white/90 sm:inline-flex">
+                  <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M7 3.5h2.2l1.2 3-1.6 1a12 12 0 0 0 5.5 5.5l1-1.6 3 1.2V17a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 5 6.7 2 2 0 0 1 7 3.5Z" />
+                  </svg>
+                  {SUPPORT_PHONES[0]}
+                </a>
+                <button type="button" className={`rounded-full px-2.5 py-1 text-xs font-bold ${lang === "fa" ? "bg-white text-[#141b27]" : "text-white/60"}`} onClick={() => setLang("fa")}>
+                  فا
+                </button>
+                <button type="button" className={`rounded-full px-2.5 py-1 text-xs font-bold ${lang === "en" ? "bg-white text-[#141b27]" : "text-white/60"}`} onClick={() => setLang("en")}>
+                  EN
+                </button>
+                <Link href="/login" className="rounded-full bg-[#e0b15a] px-4 py-2 text-sm font-black text-[#141b27]">
+                  {lang === "fa" ? "ورود" : "Sign in"}
+                </Link>
+                <button type="button" className="rounded-full border border-white/20 px-3 py-1.5 text-sm font-bold lg:hidden" onClick={() => setMobile((value) => !value)}>
+                  {t.menu}
+                </button>
+              </div>
             </div>
           </div>
+          <div className="border-b border-[#e6dfd2] bg-[#fbf8f2]/95 backdrop-blur">
           <DesktopNav lang={lang} open={open} setOpen={setOpen} />
           {mobile ? (
             <div className="border-t border-[#e6dfd2] px-3 py-2 lg:hidden">
@@ -241,12 +250,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               ))}
             </div>
           ) : null}
+          </div>
         </header>
         {children}
         <footer className="bg-[#141b27] px-4 py-12 text-sm text-[#f7f1e6]">
           <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
             <div>
-              <img src="/shidro-logo.png" alt="شیدرو" className="h-16 w-auto rounded-lg bg-black object-contain" />
+              <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto object-contain" />
               <p className="mt-3 leading-7 text-[#f7f1e6]/70">{lang === "fa" ? "انبار، پخش و هماهنگی حمل برای تأمین‌کننده." : "Warehousing, distribution and freight coordination for suppliers."}</p>
             </div>
             <div className="grid gap-2">
@@ -254,7 +264,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               {services
                 .filter((service) => service.group === "3pl")
                 .map((service) => (
-                  <Link key={service.slug} href={`/shidbar/services/${service.slug}`} className="text-[#f7f1e6]/80 hover:text-white">
+                  <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/80 hover:text-white">
                     {service.title[lang]}
                   </Link>
                 ))}
@@ -266,7 +276,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                   {phone}
                 </a>
               ))}
-              <Link href="/shidbar/request" className="mt-2 font-bold text-[#d4b483]">
+              <Link href="/request" className="mt-2 font-bold text-[#d4b483]">
                 {lang === "fa" ? "درخواست خدمات" : "Service request"}
               </Link>
             </div>
@@ -276,6 +286,25 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     </LangContext.Provider>
   );
 }
+
+function Glyph({ d }: { d: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+      <path d={d} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+const GLYPHS = [
+  "M3 20V9l9-5 9 5v11H3Zm5-2h8M8 14h8M8 11h5",
+  "M3 15h12l3-5H8L3 15Zm2.5 0v3m8-3v3",
+  "M4 16c2.5-7 6-9 8-9s3.5 4 8 4",
+  "M4 8h9v8H4V8Zm9 2.5h3.5L20 14v2h-7",
+  "M5 19V8l7-4 7 4v11",
+  "M4 12h16M12 4v16",
+  "M12 3l2.5 6H21l-5 4 2 7-6-4-6 4 2-7-5-4h6.5L12 3Z",
+  "M4 18c3-1 4-6 8-6s5 5 8 4",
+];
 
 export function HomePage() {
   const { lang } = useShidbarCopy();
@@ -293,22 +322,34 @@ export function HomePage() {
             <h1 className="mt-4 max-w-xl text-4xl font-black leading-[1.35] md:text-5xl">{h.title}</h1>
             <p className="mt-5 max-w-xl text-lg leading-9 text-[#f7f1e6]/75">{h.body}</p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/shidbar/request" className="rounded-full bg-[#d4b483] px-5 py-3 font-bold text-[#141b27]">
+              <Link href="/request" className="rounded-full bg-[#d4b483] px-5 py-3 font-bold text-[#141b27]">
                 {h.request}
               </Link>
-              <Link href="/shidbar/login" className="rounded-full border border-white/20 px-5 py-3 font-bold">
+              <Link href="/login" className="rounded-full border border-white/20 px-5 py-3 font-bold">
                 {h.portal}
               </Link>
             </div>
           </div>
-          <div className="grid gap-3">
-            {h.notes.map(([title, body], index) => (
-              <article key={title} className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-                <p className="text-xs font-bold text-[#d4b483]">0{index + 1}</p>
-                <h2 className="mt-1 text-xl font-black">{title}</h2>
-                <p className="mt-2 leading-7 text-[#f7f1e6]/75">{body}</p>
-              </article>
-            ))}
+          <div className="relative">
+            <div className="pointer-events-none absolute inset-x-10 top-4 h-40 rounded-full bg-[#0c4da2]/50 blur-3xl" />
+            <img src="/shidro-logo.png" alt="" className="relative mx-auto h-52 w-auto object-contain" />
+            <svg viewBox="0 0 420 88" className="relative w-full" aria-hidden>
+              <path d="M18 60C92 60 108 16 184 16s92 58 218 16" fill="none" stroke="#e0b15a" strokeWidth="3" strokeDasharray="8 8" />
+              <circle cx="18" cy="60" r="7" fill="#3b82f6" />
+              <circle cx="184" cy="16" r="7" fill="#e0b15a" />
+              <circle cx="402" cy="32" r="7" fill="#f7f1e6" />
+            </svg>
+            <div className="relative mt-3 grid gap-3">
+              {h.notes.map(([title, body], index) => (
+                <article key={title} className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e0b15a] text-sm font-black text-[#141b27]">0{index + 1}</span>
+                  <span>
+                    <h2 className="text-lg font-black">{title}</h2>
+                    <p className="mt-1 leading-7 text-[#f7f1e6]/75">{body}</p>
+                  </span>
+                </article>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -317,9 +358,11 @@ export function HomePage() {
           <h2 className="text-2xl font-black">{h.stepsTitle}</h2>
           <ol className="mt-6 grid gap-4 md:grid-cols-3">
             {h.steps.map(([title, body], index) => (
-              <li key={title} className="rounded-2xl bg-white p-5 shadow-[0_10px_30px_rgba(23,32,51,0.04)]">
-                <span className="text-sm font-black text-[#8d6a2f]">0{index + 1}</span>
-                <h3 className="mt-2 text-xl font-black">{title}</h3>
+              <li key={title} className="relative overflow-hidden rounded-2xl bg-white p-5 shadow-[0_10px_30px_rgba(23,32,51,0.04)]">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-[#101826] text-[#e0b15a]">
+                  <Glyph d={GLYPHS[index] ?? GLYPHS[0]} />
+                </span>
+                <h3 className="mt-4 text-xl font-black">{title}</h3>
                 <p className="mt-2 leading-8 text-[#172033]/75">{body}</p>
               </li>
             ))}
@@ -330,15 +373,20 @@ export function HomePage() {
         <div>
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-black">{h.floor}</h2>
-            <Link href="/shidbar/3pl" className="text-sm font-bold text-[#8d6a2f]">
+            <Link href="/3pl" className="text-sm font-bold text-[#8d6a2f]">
               {h.all}
             </Link>
           </div>
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {floor.map((service) => (
-              <Link key={service.slug} href={`/shidbar/services/${service.slug}`} className="rounded-2xl border border-[#e6dfd2] bg-white p-5 hover:border-[#8d6a2f]">
-                <h3 className="text-lg font-black">{service.title[lang]}</h3>
-                <p className="mt-2 leading-7 text-[#172033]/70">{service.summary[lang]}</p>
+            {floor.map((service, index) => (
+              <Link key={service.slug} href={`/services/${service.slug}`} className="flex items-start gap-4 rounded-2xl border border-[#e6dfd2] bg-white p-5 hover:border-[#0c4da2]">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#0c4da2] text-white">
+                  <Glyph d={GLYPHS[index] ?? GLYPHS[0]} />
+                </span>
+                <span>
+                  <h3 className="text-lg font-black">{service.title[lang]}</h3>
+                  <p className="mt-2 leading-7 text-[#172033]/70">{service.summary[lang]}</p>
+                </span>
               </Link>
             ))}
           </div>
@@ -346,15 +394,20 @@ export function HomePage() {
         <div>
           <div className="flex items-end justify-between gap-4">
             <h2 className="text-2xl font-black">{h.desk}</h2>
-            <Link href="/shidbar/4pl" className="text-sm font-bold text-[#8d6a2f]">
+            <Link href="/4pl" className="text-sm font-bold text-[#8d6a2f]">
               {h.all}
             </Link>
           </div>
           <div className="mt-5 divide-y divide-[#e6dfd2] border-y border-[#e6dfd2]">
-            {desk.map((service) => (
-              <Link key={service.slug} href={`/shidbar/services/${service.slug}`} className="flex items-baseline justify-between gap-6 py-4 hover:bg-white">
-                <span className="font-bold">{service.title[lang]}</span>
-                <span className="hidden text-sm text-[#172033]/60 sm:block">{service.summary[lang]}</span>
+            {desk.map((service, index) => (
+              <Link key={service.slug} href={`/services/${service.slug}`} className="flex items-center gap-4 py-4 hover:bg-white">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#101826] text-[#e0b15a]">
+                  <Glyph d={GLYPHS[(index + 4) % GLYPHS.length]} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-bold">{service.title[lang]}</span>
+                  <span className="mt-1 block text-sm leading-6 text-[#172033]/60">{service.summary[lang]}</span>
+                </span>
               </Link>
             ))}
           </div>
@@ -375,7 +428,7 @@ export function ServiceGroup({ group }: { group: "3pl" | "4pl" }) {
       <p className="mt-5 text-lg leading-9 text-[#172033]/75">{meta.intro[lang]}</p>
       <div className="mt-8 grid gap-3">
         {rows.map((service) => (
-          <Link key={service.slug} href={`/shidbar/services/${service.slug}`} className="rounded-2xl border border-[#e6dfd2] bg-white p-5 hover:border-[#8d6a2f]">
+          <Link key={service.slug} href={`/services/${service.slug}`} className="rounded-2xl border border-[#e6dfd2] bg-white p-5 hover:border-[#8d6a2f]">
             <h2 className="text-xl font-black">{service.title[lang]}</h2>
             <p className="mt-2 leading-8 text-[#172033]/70">{service.summary[lang]}</p>
           </Link>
@@ -410,7 +463,7 @@ export function PostList({ kind }: { kind: "blog" | "news" }) {
     <main className="mx-auto grid max-w-4xl gap-4 px-4 py-14">
       <h1 className="text-4xl font-black text-[#172033]">{kind === "blog" ? t.blog : t.news}</h1>
       {rows.map((post) => (
-        <Link key={post.slug} href={`/shidbar/${kind}/${post.slug}`} className="rounded-2xl border border-[#e6dfd2] bg-white p-5 hover:border-[#8d6a2f]">
+        <Link key={post.slug} href={`/${kind}/${post.slug}`} className="rounded-2xl border border-[#e6dfd2] bg-white p-5 hover:border-[#8d6a2f]">
           <h2 className="text-xl font-bold">{post.title}</h2>
           <p className="mt-2 leading-8 text-slate-600">{post.body.slice(0, 140)}…</p>
         </Link>

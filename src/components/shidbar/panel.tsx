@@ -98,25 +98,25 @@ export type ShidbarLoad = {
 };
 
 const NAV = [
-  { href: "/shidbar/panel", key: "", label: "داشبورد", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/new", key: "new", label: "ثبت بار", roles: ["SUPPLIER"] },
-  { href: "/shidbar/panel/registered", key: "registered", label: "بارهای ثبت شده", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/depots", key: "depots", label: "ثبت انبار و انبارک", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/warehouse", key: "warehouse", label: "انبار", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/active", key: "active", label: "بارهای فعال", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/drivers", key: "drivers", label: "انتخاب راننده", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/exit", key: "exit", label: "تحویل از انبار", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/pod", key: "pod", label: "رسید تحویل بار", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/suppliers", key: "suppliers", label: "طرف‌های قرارداد", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/inquiries", key: "inquiries", label: "درخواست خدمات", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/reports", key: "reports", label: "گزارشات", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/current", key: "current", label: "لیست بارهای جاری", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/transit", key: "transit", label: "لیست بارها در مسیر", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/arrived", key: "arrived", label: "لیست بارهای به مقصد رسیده", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/invoices", key: "invoices", label: "صورت‌حساب‌های صادر شده", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/savings", key: "savings", label: "صرفه‌جویی و جشنواره", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/settings", key: "settings", label: "تنظیمات", roles: ["ADMIN", "SUPPLIER"] },
-  { href: "/shidbar/panel/profile", key: "profile", label: "پروفایل", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel", key: "", label: "داشبورد", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/new", key: "new", label: "ثبت بار", roles: ["SUPPLIER"] },
+  { href: "/panel/registered", key: "registered", label: "بارهای ثبت شده", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/depots", key: "depots", label: "ثبت انبار و انبارک", roles: ["ADMIN"] },
+  { href: "/panel/warehouse", key: "warehouse", label: "انبار", roles: ["ADMIN"] },
+  { href: "/panel/active", key: "active", label: "بارهای فعال", roles: ["ADMIN"] },
+  { href: "/panel/drivers", key: "drivers", label: "انتخاب راننده", roles: ["ADMIN"] },
+  { href: "/panel/exit", key: "exit", label: "تحویل از انبار", roles: ["ADMIN"] },
+  { href: "/panel/pod", key: "pod", label: "رسید تحویل بار", roles: ["ADMIN"] },
+  { href: "/panel/suppliers", key: "suppliers", label: "طرف‌های قرارداد", roles: ["ADMIN"] },
+  { href: "/panel/inquiries", key: "inquiries", label: "درخواست خدمات", roles: ["ADMIN"] },
+  { href: "/panel/reports", key: "reports", label: "گزارشات", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/current", key: "current", label: "لیست بارهای جاری", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/transit", key: "transit", label: "لیست بارها در مسیر", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/arrived", key: "arrived", label: "لیست بارهای به مقصد رسیده", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/invoices", key: "invoices", label: "صورت‌حساب‌های صادر شده", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/savings", key: "savings", label: "صرفه‌جویی و جشنواره", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/settings", key: "settings", label: "تنظیمات", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/profile", key: "profile", label: "پروفایل", roles: ["ADMIN", "SUPPLIER"] },
 ];
 
 const MENU_GROUPS: [string, string[]][] = [
@@ -158,7 +158,7 @@ function LogoutButton() {
       className="mt-4 text-start text-sm text-muted"
       onClick={() => {
         void api("/shidbar/logout", { method: "POST" }).finally(() => {
-          window.location.replace("/shidbar/login");
+          window.location.replace("/login");
         });
       }}
     >
@@ -208,7 +208,7 @@ function LoadRows({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="flex items-center gap-2 font-bold">
               {onToggle ? <input type="checkbox" checked={selected?.has(row.id) ?? false} onChange={() => onToggle(row.id)} /> : null}
-              <Link href={`/shidbar/panel/load/${row.id}`} className="hover:underline">
+              <Link href={`/panel/load/${row.id}`} className="hover:underline">
                 {row.brandName} · {row.number}
               </Link>
             </label>
@@ -221,21 +221,21 @@ function LoadRows({
           <p className="text-sm">بیجک {row.bijakNumber}</p>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="secondary">
-              <Link href={`/shidbar/print/bijak/${row.id}`}>بیجک</Link>
+              <Link href={`/print/bijak/${row.id}`}>بیجک</Link>
             </Button>
             {row.assignmentNumber ? (
               <Button asChild variant="secondary">
-                <Link href={`/shidbar/print/assignment/${row.id}`}>اعلام بار</Link>
+                <Link href={`/print/assignment/${row.id}`}>اعلام بار</Link>
               </Button>
             ) : null}
             {row.assignmentNumber ? (
               <Button asChild variant="secondary">
-                <Link href={`/shidbar/print/contract/${row.id}`}>قرارداد</Link>
+                <Link href={`/print/contract/${row.id}`}>قرارداد</Link>
               </Button>
             ) : null}
             {row.exitReceiptNumber ? (
               <Button asChild variant="secondary">
-                <Link href={`/shidbar/print/exit/${row.id}`}>رسید خروج</Link>
+                <Link href={`/print/exit/${row.id}`}>رسید خروج</Link>
               </Button>
             ) : null}
             {extra ? extra(row) : null}
@@ -265,7 +265,7 @@ export function ShidbarPanel({ section }: { section: string[] }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
-    if (isAuthError(me.error)) window.location.replace("/shidbar/login");
+    if (isAuthError(me.error)) window.location.replace("/login");
   }, [me.error]);
   useEffect(() => {
     setMenuOpen(false);
@@ -293,8 +293,8 @@ export function ShidbarPanel({ section }: { section: string[] }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
-        <Link href="/shidbar" className="inline-flex items-center">
-          <img src="/shidro-logo.png" alt="شیدرو" className="h-12 w-auto rounded-lg bg-black object-contain" />
+        <Link href="/" className="inline-flex items-center">
+          <img src="/shidro-logo.png" alt="شیدرو" className="h-12 w-auto object-contain" />
         </Link>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-muted sm:inline">{who}</span>
@@ -610,7 +610,7 @@ function NewLoad() {
         }),
       });
       toast.success("بار ثبت شد و بیجک صادر شد");
-      window.location.href = `/shidbar/print/bijak/${created.id}`;
+      window.location.href = `/print/bijak/${created.id}`;
     } catch (error) {
       toast.error(formatApiError(error, "ثبت بار انجام نشد"));
       setSaving(false);
@@ -1152,7 +1152,7 @@ function Statements({ admin }: { admin: boolean }) {
           <p className="text-sm text-muted">{row.status === "PAID" ? "تسویه شده" : "صادر شده"}</p>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="secondary">
-              <Link href={`/shidbar/print/statement/${row.id}`}>چاپ صورتحساب</Link>
+              <Link href={`/print/statement/${row.id}`}>چاپ صورتحساب</Link>
             </Button>
             {admin ? (
               <Button
@@ -1332,26 +1332,26 @@ function LoadDetail({ row, admin, onRun }: { row: ShidbarLoad; admin: boolean; o
       {row.notes ? <p>توضیح: {row.notes}</p> : null}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button asChild variant="secondary">
-          <Link href={`/shidbar/print/bijak/${row.id}`}>چاپ بیجک</Link>
+          <Link href={`/print/bijak/${row.id}`}>چاپ بیجک</Link>
         </Button>
         {row.assignmentNumber ? (
           <Button asChild variant="secondary">
-            <Link href={`/shidbar/print/assignment/${row.id}`}>چاپ اعلام بار</Link>
+            <Link href={`/print/assignment/${row.id}`}>چاپ اعلام بار</Link>
           </Button>
         ) : null}
         {row.assignmentNumber ? (
           <Button asChild variant="secondary">
-            <Link href={`/shidbar/print/contract/${row.id}`}>چاپ قرارداد</Link>
+            <Link href={`/print/contract/${row.id}`}>چاپ قرارداد</Link>
           </Button>
         ) : null}
         {row.statement ? (
           <Button asChild variant="secondary">
-            <Link href={`/shidbar/print/statement/${row.statement.id}`}>صورتحساب دوره</Link>
+            <Link href={`/print/statement/${row.statement.id}`}>صورتحساب دوره</Link>
           </Button>
         ) : null}
         {row.exitReceiptNumber ? (
           <Button asChild variant="secondary">
-            <Link href={`/shidbar/print/exit/${row.id}`}>چاپ رسید خروج</Link>
+            <Link href={`/print/exit/${row.id}`}>چاپ رسید خروج</Link>
           </Button>
         ) : null}
         {row.deliveryReceiptName ? (

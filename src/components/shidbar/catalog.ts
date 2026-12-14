@@ -10,7 +10,7 @@ export type Service = {
 
 export const groups = {
   "3pl": {
-    href: "/shidbar/3pl",
+    href: "/3pl",
     title: { fa: "خدمات لجستیک (3PL)", en: "Logistics services (3PL)" },
     intro: {
       fa: "کار انبار و پخش اینجاست: کالا تحویل گرفته می‌شود، سفارش آماده می‌شود و به فروشگاه یا مشتری می‌رسد. هر بار بیجک دارد و موجودی انبار با همان برگه سنجیده می‌شود.",
@@ -18,7 +18,7 @@ export const groups = {
     },
   },
   "4pl": {
-    href: "/shidbar/4pl",
+    href: "/4pl",
     title: { fa: "مدیریت لجستیک (4PL)", en: "Logistics management (4PL)" },
     intro: {
       fa: "این بخش هماهنگی است. برنامه‌ریزی، انتخاب راننده، کنترل موجودی و دیدن وضعیت بار از یک میز انجام می‌شود. نوع قرارداد هر تأمین‌کننده روی رسید خروج می‌آید.",
@@ -246,18 +246,18 @@ export function marketingNav(): NavItem[] {
   const children = (group: "3pl" | "4pl"): NavChild[] =>
     services
       .filter((service) => service.group === group)
-      .map((service) => ({ href: `/shidbar/services/${service.slug}`, fa: service.title.fa, en: service.title.en }));
+      .map((service) => ({ href: `/services/${service.slug}`, fa: service.title.fa, en: service.title.en }));
 
   return [
-    { href: "/shidbar", fa: "صفحه اصلی", en: "Home" },
+    { href: "/", fa: "صفحه اصلی", en: "Home" },
     { href: groups["3pl"].href, fa: groups["3pl"].title.fa, en: groups["3pl"].title.en, children: children("3pl") },
     { href: groups["4pl"].href, fa: groups["4pl"].title.fa, en: groups["4pl"].title.en, children: children("4pl") },
-    { href: "/shidbar/blog", fa: "وبلاگ", en: "Blog" },
-    { href: "/shidbar/news", fa: "اخبار", en: "News" },
-    { href: "/shidbar/about", fa: "درباره ما", en: "About" },
-    { href: "/shidbar/contact", fa: "تماس با ما", en: "Contact" },
-    { href: "/shidbar/request", fa: "درخواست خدمات", en: "Service request" },
-    { href: "/shidbar/login", fa: "پورتال طرف قرارداد", en: "Contract party portal" },
+    { href: "/blog", fa: "وبلاگ", en: "Blog" },
+    { href: "/news", fa: "اخبار", en: "News" },
+    { href: "/about", fa: "درباره ما", en: "About" },
+    { href: "/contact", fa: "تماس با ما", en: "Contact" },
+    { href: "/request", fa: "درخواست خدمات", en: "Service request" },
+    { href: "/login", fa: "پورتال طرف قرارداد", en: "Contract party portal" },
   ];
 }
 

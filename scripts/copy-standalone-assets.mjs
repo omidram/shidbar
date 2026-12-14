@@ -38,6 +38,8 @@ export function copyStandaloneAssets() {
   } else {
     cpSync(publicSrc, path.join(destRoot, "public"), { recursive: true });
   }
+  const envFile = path.join(root, ".env");
+  if (existsSync(envFile)) cpSync(envFile, path.join(destRoot, ".env"));
   console.log(`Copied CSS, JS, images, and video next to ${path.relative(root, server)}`);
   return server;
 }
