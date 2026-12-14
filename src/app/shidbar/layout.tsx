@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "شیدبار",
-  description: "لجستیک، انبارداری و پخش شیدبار",
+  title: "شیدرو",
+  description: "لجستیک، انبارداری و پخش شیدرو",
 };
 
 export default function ShidbarRootLayout({ children }: { children: React.ReactNode }) {

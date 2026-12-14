@@ -58,7 +58,7 @@ export const services: Service[] = [
     body: {
       fa: [
         "بعضی بارها نباید در انبار بمانند. چند مبدأ برای یک مقصد جمع می‌شود، یا یک محموله برای چند فروشگاه جدا می‌شود و همان روز به سمت خروج می‌رود.",
-        "در شیدبار این بارها هم بیجک می‌گیرند، ولی مسیرشان از موجودی ماندگار جداست: دریافت، تخصیص راننده و خروج پشت سر هم ثبت می‌شود.",
+        "در شیدرو این بارها هم بیجک می‌گیرند، ولی مسیرشان از موجودی ماندگار جداست: دریافت، تخصیص راننده و خروج پشت سر هم ثبت می‌شود.",
       ],
       en: [
         "Some freight should not sit. Several origins are gathered for one destination, or one shipment is split across stores and leaves the same day.",
@@ -257,7 +257,7 @@ export function marketingNav(): NavItem[] {
     { href: "/shidbar/about", fa: "درباره ما", en: "About" },
     { href: "/shidbar/contact", fa: "تماس با ما", en: "Contact" },
     { href: "/shidbar/request", fa: "درخواست خدمات", en: "Service request" },
-    { href: "/shidbar/login", fa: "پورتال تامین کنندگان", en: "Supplier portal" },
+    { href: "/shidbar/login", fa: "پورتال طرف قرارداد", en: "Contract party portal" },
   ];
 }
 

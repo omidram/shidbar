@@ -17,9 +17,9 @@ const home = {
   fa: {
     kicker: "لجستیک تأمین‌کننده",
     title: "بار از ثبت تا رسید مقصد، روی یک میز.",
-    body: "شیدبار انبار و پخش را اجرا می‌کند و وضعیت هر بار را برای تأمین‌کننده روشن نگه می‌دارد: بیجک، موجودی، راننده و رسیدن به مقصد.",
+    body: "شیدرو انبار و پخش را اجرا می‌کند و وضعیت هر بار را برای تأمین‌کننده روشن نگه می‌دارد: بیجک، موجودی، راننده و رسیدن به مقصد.",
     request: "درخواست خدمات",
-    portal: "ورود تأمین‌کننده",
+    portal: "ورود طرف قرارداد",
     stepsTitle: "سه توقف، بدون جدول درهم",
     steps: [
       ["ثبت", "فاکتور، کارتن، مقصد و تاریخ ارسال روی فرم یا از اکسل وارد می‌شود و بیجک صادر می‌شود."],
@@ -75,13 +75,13 @@ const posts = [
     kind: "blog" as const,
     slug: "warehouse-care",
     title: "انبارش درست برای کالای پخش",
-    body: "قبل از حرکت، هر بار باید در انبار شناسایی شود: نوع کالا، تعداد کارتن، مقصد و تاریخ ارسال. بیجک شیدبار همین مشخصات را روی یک برگه A4 نگه می‌دارد تا موجودی انبار با چیزی که تأمین‌کننده ثبت کرده یکی باشد.",
+    body: "قبل از حرکت، هر بار باید در انبار شناسایی شود: نوع کالا، تعداد کارتن، مقصد و تاریخ ارسال. بیجک شیدرو همین مشخصات را روی یک برگه A4 نگه می‌دارد تا موجودی انبار با چیزی که تأمین‌کننده ثبت کرده یکی باشد.",
   },
   {
     kind: "blog" as const,
     slug: "3pl-4pl",
     title: "۳PL و ۴PL برای شرکت پخش",
-    body: "۳PL کار انبار و حمل را انجام می‌دهد. ۴PL همان کار را برنامه‌ریزی و گزارش می‌کند. در شیدبار هر دو کنار هم هستند: انبار کالا را تحویل می‌گیرد و پنل به تأمین‌کننده می‌گوید بار کجای مسیر است.",
+    body: "۳PL کار انبار و حمل را انجام می‌دهد. ۴PL همان کار را برنامه‌ریزی و گزارش می‌کند. در شیدرو هر دو کنار هم هستند: انبار کالا را تحویل می‌گیرد و پنل به تأمین‌کننده می‌گوید بار کجای مسیر است.",
   },
   {
     kind: "blog" as const,
@@ -92,7 +92,7 @@ const posts = [
   {
     kind: "news" as const,
     slug: "portal-open",
-    title: "پنل تأمین‌کنندگان شیدبار باز شد",
+    title: "پنل تأمین‌کنندگان شیدرو باز شد",
     body: "تأمین‌کننده با نام کاربری و رمزی که مدیر ساخته وارد می‌شود. نمونه آزمایشی tamin1 است. ثبت بار، خروجی اکسل و پیگیری وضعیت از همین پنل انجام می‌شود.",
   },
   {
@@ -190,12 +190,8 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <div dir={lang === "fa" ? "rtl" : "ltr"} className="min-h-screen bg-[#f7f4ee] text-[#172033]" style={{ colorScheme: "light" }}>
         <header className="sticky top-0 z-40 border-b border-[#e6dfd2] bg-[#f7f4ee]/95 backdrop-blur">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-            <Link href="/shidbar" className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#172033] text-sm font-black text-[#d4b483]">ش</span>
-              <span>
-                <span className="block text-lg font-black leading-5">شیدبار</span>
-                <span className="block text-[11px] font-medium text-[#172033]/60">{lang === "fa" ? "انبار و پخش" : "Warehouse and distribution"}</span>
-              </span>
+            <Link href="/shidbar" className="inline-flex items-center">
+              <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto rounded-lg bg-black object-contain" />
             </Link>
             <div className="flex items-center gap-3 text-sm">
               <a href={`tel:${SUPPORT_PHONES[0]}`} className="hidden font-semibold text-[#172033] sm:inline">
@@ -250,7 +246,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <footer className="bg-[#141b27] px-4 py-12 text-sm text-[#f7f1e6]">
           <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
             <div>
-              <p className="text-lg font-black">شیدبار</p>
+              <img src="/shidro-logo.png" alt="شیدرو" className="h-16 w-auto rounded-lg bg-black object-contain" />
               <p className="mt-3 leading-7 text-[#f7f1e6]/70">{lang === "fa" ? "انبار، پخش و هماهنگی حمل برای تأمین‌کننده." : "Warehousing, distribution and freight coordination for suppliers."}</p>
             </div>
             <div className="grid gap-2">

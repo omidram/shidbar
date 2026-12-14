@@ -107,7 +107,7 @@ const NAV = [
   { href: "/shidbar/panel/drivers", key: "drivers", label: "انتخاب راننده", roles: ["ADMIN"] },
   { href: "/shidbar/panel/exit", key: "exit", label: "تحویل از انبار", roles: ["ADMIN"] },
   { href: "/shidbar/panel/pod", key: "pod", label: "رسید تحویل بار", roles: ["ADMIN"] },
-  { href: "/shidbar/panel/suppliers", key: "suppliers", label: "تأمین‌کنندگان", roles: ["ADMIN"] },
+  { href: "/shidbar/panel/suppliers", key: "suppliers", label: "طرف‌های قرارداد", roles: ["ADMIN"] },
   { href: "/shidbar/panel/inquiries", key: "inquiries", label: "درخواست خدمات", roles: ["ADMIN"] },
   { href: "/shidbar/panel/reports", key: "reports", label: "گزارشات", roles: ["ADMIN", "SUPPLIER"] },
   { href: "/shidbar/panel/current", key: "current", label: "لیست بارهای جاری", roles: ["ADMIN", "SUPPLIER"] },
@@ -293,8 +293,8 @@ export function ShidbarPanel({ section }: { section: string[] }) {
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-border bg-card px-4 py-3">
-        <Link href="/shidbar" className="text-xl font-black text-primary">
-          شیدبار
+        <Link href="/shidbar" className="inline-flex items-center">
+          <img src="/shidro-logo.png" alt="شیدرو" className="h-12 w-auto rounded-lg bg-black object-contain" />
         </Link>
         <div className="flex items-center gap-3">
           <span className="hidden text-sm text-muted sm:inline">{who}</span>
@@ -943,7 +943,7 @@ function Suppliers() {
   return (
     <div className="grid gap-4">
       <Card className="grid gap-3">
-        <h2 className="font-bold">ساخت حساب تأمین‌کننده</h2>
+        <h2 className="font-bold">ساخت حساب طرف قرارداد</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {(
             [

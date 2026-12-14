@@ -21,8 +21,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "شیدبار",
-  description: "لجستیک، انبارداری و پخش شیدبار",
+  title: "شیدرو",
+  description: "لجستیک، انبارداری و پخش شیدرو",
+  icons: { icon: "/shidro-logo.png", apple: "/shidro-logo.png" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

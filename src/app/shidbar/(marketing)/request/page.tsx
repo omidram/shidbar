@@ -25,7 +25,7 @@ export default function Page() {
   return (
     <main className="mx-auto max-w-xl px-4 py-14">
       <h1 className="text-4xl font-black text-[#172033]">درخواست خدمات</h1>
-      <p className="mt-4 leading-8 text-slate-600">نوع خدمت انبارش، پخش یا مدیریت لجستیک را بنویسید. مدیر شیدبار درخواست را در پنل می‌بیند.</p>
+      <p className="mt-4 leading-8 text-slate-600">نوع خدمت انبارش، پخش یا مدیریت لجستیک را بنویسید. مدیر شیدرو درخواست را در پنل می‌بیند.</p>
       <form className="mt-8 grid gap-3" onSubmit={(event) => void onSubmit(event)}>
         {[
           ["name", "نام"],

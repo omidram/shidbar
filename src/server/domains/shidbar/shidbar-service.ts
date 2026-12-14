@@ -268,22 +268,59 @@ async function seedAccounts() {
       username: "admin",
       password: "admin123",
       role: "ADMIN",
-      displayName: "مدیر شیدبار",
-      companyName: "شیدبار",
+      displayName: "مدیر شیدرو",
+      companyName: "شیدرو",
+      phone: "02156902839",
       contractType: "مدیریت",
     },
     {
-      username: "tamin1",
-      password: "tamin123",
+      username: "zar",
+      password: "zar123",
       role: "SUPPLIER",
-      displayName: "تأمین‌کننده نمونه",
-      companyName: "فروشگاه نمونه",
+      displayName: "پخش زر ماکارون",
+      companyName: "شرکت زر ماکارون",
+      phone: "02188001001",
+      contractType: "پخش مویرگی",
+    },
+    {
+      username: "kalleh",
+      password: "kalleh123",
+      role: "SUPPLIER",
+      displayName: "پخش کاله",
+      companyName: "شرکت کاله",
+      phone: "02188001002",
+      contractType: "توزیع فروشگاه زنجیره‌ای",
+    },
+    {
+      username: "mihan",
+      password: "mihan123",
+      role: "SUPPLIER",
+      displayName: "پخش میهن",
+      companyName: "شرکت میهن",
+      phone: "02188001003",
+      contractType: "انبارش و پخش",
+    },
+    {
+      username: "golrang",
+      password: "golrang123",
+      role: "SUPPLIER",
+      displayName: "پخش گلرنگ",
+      companyName: "گروه گلرنگ",
+      phone: "02188001004",
       contractType: "پخش مویرگی",
     },
   ];
   for (const sample of samples) {
     const existing = await prisma.shidbarAccount.findUnique({ where: { username: sample.username } });
-    if (existing) continue;
+    if (existing) {
+      if (sample.role === "ADMIN") {
+        await prisma.shidbarAccount.update({
+          where: { id: existing.id },
+          data: { displayName: sample.displayName, companyName: sample.companyName, phone: sample.phone },
+        });
+      }
+      continue;
+    }
     await prisma.shidbarAccount.create({
       data: {
         username: sample.username,
@@ -291,6 +328,7 @@ async function seedAccounts() {
         role: sample.role,
         displayName: sample.displayName,
         companyName: sample.companyName,
+        phone: sample.phone,
         contractType: sample.contractType,
       },
     });
