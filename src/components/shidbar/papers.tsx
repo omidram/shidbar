@@ -6,8 +6,8 @@ import type { ShidbarLoad } from "@/components/shidbar/panel";
 export const COMPANY = {
   name: "شرکت شیدور تجارت ایرانیان",
   line: "تهران، جاده قدیم قم، کیلومتر ۶، شرکت حمل و نقل تهران، فاز ۱، خیابان پنجم، پلاک ۶۷",
-  phone: "۰۲۱۵۶۹۰۳۸۳۹",
-  mobile: "۰۹۱۲۳۲۴۵۵۴۱",
+  phone: "۰۲۱۵۶۹۰۲۸۴۹",
+  mobile: "۰۲۱۵۶۹۰۲۸۳۹",
 };
 
 export function PaperFrame({ children }: { children: React.ReactNode }) {

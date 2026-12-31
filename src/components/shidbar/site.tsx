@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { groups, marketingNav, services, type NavItem } from "@/components/shidbar/catalog";
 import { EnamadSeal } from "@/components/shidbar/enamad";
-import { SUPPORT_PHONES } from "@/lib/support-phones";
+import { CONTRACT_PARTNERS, OFFICE_ADDRESS, OFFICE_PHONE, SLOGAN, SUPPORT_PHONES, WAREHOUSE_ADDRESS } from "@/lib/support-phones";
 
 type Lang = "fa" | "en";
 
@@ -16,7 +16,7 @@ const copy = {
 
 const home = {
   fa: {
-    kicker: "لجستیک تأمین‌کننده",
+    kicker: SLOGAN,
     title: "بار از ثبت تا رسید مقصد، روی یک میز.",
     body: "شیدرو انبار و پخش را اجرا می‌کند و وضعیت هر بار را برای تأمین‌کننده روشن نگه می‌دارد: بیجک، موجودی، راننده و رسیدن به مقصد.",
     request: "درخواست خدمات",
@@ -38,7 +38,7 @@ const home = {
     ],
   },
   en: {
-    kicker: "Supplier logistics",
+    kicker: "Shidro, toward the destination",
     title: "From registration to proof of arrival, on one desk.",
     body: "Shidro runs the warehouse and the distribution, and keeps each supplier clear on the bijak, the stock, the driver and the arrival.",
     request: "Request a service",
@@ -196,11 +196,11 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 <img src="/shidro-logo.png" alt="شیدرو" className="h-16 w-auto object-contain sm:h-[4.5rem]" />
               </Link>
               <div className="ms-auto flex items-center gap-2">
-                <a href={`tel:${SUPPORT_PHONES[0]}`} className="hidden items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-semibold text-white/90 sm:inline-flex">
+                <a href={`tel:${OFFICE_PHONE}`} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-sm font-semibold text-white/90">
                   <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden fill="none" stroke="currentColor" strokeWidth="1.8">
                     <path d="M7 3.5h2.2l1.2 3-1.6 1a12 12 0 0 0 5.5 5.5l1-1.6 3 1.2V17a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 5 6.7 2 2 0 0 1 7 3.5Z" />
                   </svg>
-                  {SUPPORT_PHONES[0]}
+                  {OFFICE_PHONE}
                 </a>
                 <button type="button" className={`rounded-full px-2.5 py-1 text-xs font-bold ${lang === "fa" ? "bg-white text-[#141b27]" : "text-white/60"}`} onClick={() => setLang("fa")}>
                   فا
@@ -255,30 +255,43 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </header>
         {children}
         <footer className="bg-[#141b27] px-4 py-12 text-sm text-[#f7f1e6]">
-          <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
+          <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-4">
             <div>
               <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto object-contain" />
-              <p className="mt-3 leading-7 text-[#f7f1e6]/70">{lang === "fa" ? "انبار، پخش و هماهنگی حمل برای تأمین‌کننده." : "Warehousing, distribution and freight coordination for suppliers."}</p>
+              <p className="mt-3 text-base font-black text-[#e0b15a]">{lang === "fa" ? SLOGAN : "Shidro, toward the destination"}</p>
+              <p className="mt-3 leading-7 text-[#f7f1e6]/70">
+                {lang === "fa"
+                  ? "انبارداری، پخش و هماهنگی تحویل بار برای طرف‌های قرارداد. وضعیت هر بار از ثبت تا رسید مقصد در پنل دیده می‌شود."
+                  : "Warehousing, distribution and delivery coordination for contract partners."}
+              </p>
             </div>
             <div className="grid gap-2">
-              <p className="font-bold text-[#d4b483]">{groups["3pl"].title[lang]}</p>
-              {services
-                .filter((service) => service.group === "3pl")
-                .map((service) => (
-                  <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/80 hover:text-white">
-                    {service.title[lang]}
-                  </Link>
-                ))}
+              <p className="font-bold text-[#d4b483]">{lang === "fa" ? "خدماتی که ارائه می‌شود" : "What we provide"}</p>
+              {services.slice(0, 6).map((service) => (
+                <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/80 hover:text-white">
+                  {service.title[lang]}
+                </Link>
+              ))}
+            </div>
+            <div className="grid gap-2">
+              <p className="font-bold text-[#d4b483]">{lang === "fa" ? "طرف‌های قرارداد" : "Contract partners"}</p>
+              {CONTRACT_PARTNERS.map((partner) => (
+                <p key={partner.name} className="text-[#f7f1e6]/80">
+                  {partner.name}
+                </p>
+              ))}
             </div>
             <div className="grid gap-2">
               <p className="font-bold text-[#d4b483]">{lang === "fa" ? "تماس" : "Contact"}</p>
+              <p className="leading-7 text-[#f7f1e6]/80">{lang === "fa" ? OFFICE_ADDRESS : "Tehran, old Qom road, km 6"}</p>
+              <p className="text-[#f7f1e6]/80">{lang === "fa" ? WAREHOUSE_ADDRESS : "Shourabad warehouse"}</p>
               {SUPPORT_PHONES.map((phone) => (
                 <a key={phone} href={`tel:${phone}`} className="text-[#f7f1e6]/80 hover:text-white">
                   {phone}
                 </a>
               ))}
-              <Link href="/request" className="mt-2 font-bold text-[#d4b483]">
-                {lang === "fa" ? "درخواست خدمات" : "Service request"}
+              <Link href="/contact" className="mt-2 font-bold text-[#d4b483]">
+                {lang === "fa" ? "تماس با ما" : "Contact us"}
               </Link>
             </div>
           </div>
@@ -415,6 +428,36 @@ export function HomePage() {
               </Link>
             ))}
           </div>
+        </div>
+      </section>
+      <section className="border-y border-[#e6dfd2] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-14">
+          <p className="text-sm font-bold text-[#8d6a2f]">{lang === "fa" ? SLOGAN : "Shidro, toward the destination"}</p>
+          <h2 className="mt-2 text-2xl font-black">{lang === "fa" ? "طرف‌های قرارداد شیدرو" : "Shidro contract partners"}</h2>
+          <p className="mt-3 max-w-3xl leading-8 text-[#172033]/70">
+            {lang === "fa"
+              ? "برای هر بار این اطلاعات در پنل ثبت و پیگیری می‌شود: نام شرکت، فروشگاه، شعبه، مقصد، شماره فاکتور، مبلغ، تعداد کارتن، انبار، تاریخ تحویل، راننده و رسید."
+              : "Each load keeps the company, store, branch, destination, invoice, amount, cartons, warehouse, delivery date, driver and receipt."}
+          </p>
+          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {CONTRACT_PARTNERS.map((partner) => (
+              <div key={partner.name} className="grid min-h-28 place-items-center rounded-2xl border border-[#e6dfd2] bg-[#f7f4ee] px-4 py-6 text-center">
+                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#0c4da2] text-lg font-black text-white">{partner.mark}</span>
+                <p className="mt-3 font-black">{partner.name}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+      <section className="bg-[#101826] text-[#f7f1e6]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-10">
+          <div>
+            <h2 className="text-2xl font-black">{lang === "fa" ? "برای هماهنگی حمل و انبار تماس بگیرید" : "Call to coordinate freight and warehousing"}</h2>
+            <p className="mt-2 leading-8 text-[#f7f1e6]/75">{lang === "fa" ? `دفتر: ${OFFICE_PHONE}` : `Office: ${OFFICE_PHONE}`}</p>
+          </div>
+          <Link href="/contact" className="rounded-full bg-[#e0b15a] px-5 py-3 font-black text-[#141b27]">
+            {lang === "fa" ? "تماس با ما" : "Contact us"}
+          </Link>
         </div>
       </section>
     </main>

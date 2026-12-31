@@ -15,6 +15,7 @@ import { api, formatApiError, isAuthError } from "@/lib/api";
 import { IRAN_PROVINCES, provinceOf } from "@/lib/geo/iran-provinces";
 import { JALALI_MONTHS, toJalali, todayIso } from "@/lib/shamsi";
 import { COST_TITLES, STORE_NAMES, WAREHOUSE_NAMES } from "@/lib/shidro-lists";
+import { OFFICE_ADDRESS, OFFICE_PHONE, SLOGAN, SUPPORT_PHONES, WAREHOUSE_ADDRESS } from "@/lib/support-phones";
 import { formatDate, formatMoney, formatNumber } from "@/lib/utils";
 
 const STATUS: Record<string, string> = {
@@ -125,12 +126,13 @@ const NAV = [
   { href: "/panel/savings", key: "savings", label: "صرفه‌جویی و جشنواره", roles: ["ADMIN", "SUPPLIER"] },
   { href: "/panel/settings", key: "settings", label: "تنظیمات", roles: ["ADMIN", "SUPPLIER"] },
   { href: "/panel/profile", key: "profile", label: "پروفایل", roles: ["ADMIN", "SUPPLIER"] },
+  { href: "/panel/contact", key: "contact", label: "تماس با ما", roles: ["SUPPLIER"] },
 ];
 
 const MENU_GROUPS: [string, string[]][] = [
   ["عملیات", ["", "new", "registered", "depots", "warehouse", "active", "drivers", "exit", "pod", "current", "transit", "arrived"]],
   ["مالی", ["invoices", "savings", "reports"]],
-  ["حساب", ["suppliers", "inquiries", "settings", "profile"]],
+  ["حساب", ["suppliers", "inquiries", "contact", "settings", "profile"]],
 ];
 
 function MenuLinks({ items, active, onPick }: { items: typeof NAV; active: string; onPick?: () => void }) {
@@ -541,6 +543,7 @@ export function ShidbarPanel({ section }: { section: string[] }) {
         {key === "savings" ? <Savings admin={account.role === "ADMIN"} /> : null}
         {key === "reports" ? <Reports /> : null}
         {key === "settings" || key === "profile" ? <AccountForm account={account} profile={key === "profile"} /> : null}
+        {key === "contact" && account.role === "SUPPLIER" ? <SupplierContact account={account} /> : null}
         {key === "load" && one.data ? <LoadDetail row={one.data} admin={account.role === "ADMIN"} onRun={run} /> : null}
       </main>
     </div>
@@ -1237,6 +1240,73 @@ function Suppliers() {
           </p>
         </Card>
       ))}
+    </div>
+  );
+}
+
+function SupplierContact({ account }: { account: Account }) {
+  const [sending, setSending] = useState(false);
+  const [form, setForm] = useState({ cargoType: "", volume: "", destination: "", message: "" });
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setSending(true);
+    try {
+      const message = [`نوع کالا: ${form.cargoType}`, `حجم تقریبی بار: ${form.volume}`, `مقصد: ${form.destination}`, form.message.trim()].filter(Boolean).join("\n");
+      await api("/shidbar/inquiries", {
+        method: "POST",
+        body: JSON.stringify({
+          name: account.displayName || account.companyName,
+          phone: account.phone || OFFICE_PHONE,
+          company: account.companyName,
+          email: account.email,
+          message,
+        }),
+      });
+      toast.success("درخواست برای شیدرو ارسال شد");
+      setForm({ cargoType: "", volume: "", destination: "", message: "" });
+    } catch (error) {
+      toast.error(formatApiError(error, "ارسال درخواست انجام نشد"));
+    } finally {
+      setSending(false);
+    }
+  }
+  return (
+    <div className="grid gap-4">
+      <Card className="grid gap-3">
+        <p className="text-sm font-bold text-primary">{SLOGAN}</p>
+        <h2 className="text-xl font-black">تماس با ما</h2>
+        <p className="leading-8 text-muted">
+          برای استعلام حمل جاده‌ای، بررسی شرایط انبارداری یا هماهنگی تحویل بار به انبار شورآباد، با شیدرو تماس بگیرید یا فرم زیر را تکمیل کنید. برای اینکه بتوانیم درخواستتان را بررسی کنیم، نوع کالا، حجم تقریبی بار و مقصد را بنویسید.
+        </p>
+        <p className="text-sm leading-7">{OFFICE_ADDRESS}</p>
+        <p className="text-sm">{WAREHOUSE_ADDRESS}</p>
+        <div className="flex flex-wrap gap-3">
+          {SUPPORT_PHONES.map((phone) => (
+            <a key={phone} href={`tel:${phone}`} className="font-bold text-primary">
+              {phone}
+            </a>
+          ))}
+        </div>
+      </Card>
+      <Card>
+        <form className="grid gap-3" onSubmit={(event) => void onSubmit(event)}>
+          <Field label="نوع کالا">
+            <Input value={form.cargoType} onChange={(event) => setForm({ ...form, cargoType: event.target.value })} required />
+          </Field>
+          <Field label="حجم تقریبی بار">
+            <Input value={form.volume} onChange={(event) => setForm({ ...form, volume: event.target.value })} required />
+          </Field>
+          <Field label="مقصد">
+            <Input value={form.destination} onChange={(event) => setForm({ ...form, destination: event.target.value })} required />
+          </Field>
+          <Field label="توضیحات">
+            <Input value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} />
+          </Field>
+          <Button type="submit" disabled={sending}>
+            {sending ? "در حال ارسال…" : "ارسال درخواست"}
+          </Button>
+        </form>
+      </Card>
     </div>
   );
 }
