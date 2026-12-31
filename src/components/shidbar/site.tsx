@@ -275,11 +275,13 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
             <div className="grid gap-2">
               <p className="font-bold text-[#d4b483]">{lang === "fa" ? "طرف‌های قرارداد" : "Contract partners"}</p>
-              {CONTRACT_PARTNERS.map((partner) => (
-                <p key={partner.name} className="text-[#f7f1e6]/80">
-                  {partner.name}
-                </p>
-              ))}
+              <div className="grid grid-cols-3 gap-2">
+                {CONTRACT_PARTNERS.map((partner) => (
+                  <span key={partner.name} className="grid h-12 place-items-center rounded-lg bg-white px-1">
+                    <img src={partner.logo} alt={partner.name} className="max-h-8 w-auto max-w-full object-contain" />
+                  </span>
+                ))}
+              </div>
             </div>
             <div className="grid gap-2">
               <p className="font-bold text-[#d4b483]">{lang === "fa" ? "تماس" : "Contact"}</p>
@@ -439,11 +441,20 @@ export function HomePage() {
               ? "برای هر بار این اطلاعات در پنل ثبت و پیگیری می‌شود: نام شرکت، فروشگاه، شعبه، مقصد، شماره فاکتور، مبلغ، تعداد کارتن، انبار، تاریخ تحویل، راننده و رسید."
               : "Each load keeps the company, store, branch, destination, invoice, amount, cartons, warehouse, delivery date, driver and receipt."}
           </p>
-          <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="partner-marquee mt-8 overflow-hidden" dir="ltr">
+            <div className="partner-track">
+              {[...CONTRACT_PARTNERS, ...CONTRACT_PARTNERS].map((partner, index) => (
+                <div key={`${partner.name}-${index}`} className="grid h-28 w-44 shrink-0 place-items-center rounded-2xl border border-[#e6dfd2] bg-[#f7f4ee] px-4">
+                  <img src={partner.logo} alt={partner.name} className="max-h-16 w-auto max-w-full object-contain" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
             {CONTRACT_PARTNERS.map((partner) => (
-              <div key={partner.name} className="grid min-h-28 place-items-center rounded-2xl border border-[#e6dfd2] bg-[#f7f4ee] px-4 py-6 text-center">
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#0c4da2] text-lg font-black text-white">{partner.mark}</span>
-                <p className="mt-3 font-black">{partner.name}</p>
+              <div key={partner.name} className="grid min-h-28 place-items-center rounded-2xl border border-[#e6dfd2] bg-white px-4 py-5 text-center">
+                <img src={partner.logo} alt={partner.name} className="max-h-16 w-auto max-w-full object-contain" />
+                <p className="mt-3 text-sm font-black">{partner.name}</p>
               </div>
             ))}
           </div>

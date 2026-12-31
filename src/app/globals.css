@@ -34,6 +34,30 @@
   --glass: rgb(18 26 40 / 0.78);
 }
 
+@keyframes partner-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.partner-track {
+  display: flex;
+  width: max-content;
+  gap: 0.75rem;
+  animation: partner-marquee 42s linear infinite;
+}
+
+.partner-marquee:hover .partner-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-track {
+    animation: none;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+}
+
 @theme {
   --font-sans: var(--font-vazir), "Vazirmatn", Tahoma, sans-serif;
   --color-background: var(--background);
