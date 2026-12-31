@@ -377,6 +377,18 @@ function HeroTruck({ lang }: { lang: Lang }) {
           preload
           unoptimized
         />
+        <span className="hero-wheel hero-wheel-rear-a" aria-hidden>
+          <Image src="/hero-wheel-rear-a.png" alt="" width={52} height={56} unoptimized />
+          <span className="hero-wheel-hub" />
+        </span>
+        <span className="hero-wheel hero-wheel-rear-b" aria-hidden>
+          <Image src="/hero-wheel-rear-b.png" alt="" width={52} height={56} unoptimized />
+          <span className="hero-wheel-hub" />
+        </span>
+        <span className="hero-wheel hero-wheel-front" aria-hidden>
+          <Image src="/hero-wheel-front.png" alt="" width={60} height={68} unoptimized />
+          <span className="hero-wheel-hub" />
+        </span>
         <span className="hero-lamp hero-lamp-a" aria-hidden />
         <span className="hero-lamp hero-lamp-b" aria-hidden />
         <span className="hero-beam hero-beam-a" aria-hidden />
