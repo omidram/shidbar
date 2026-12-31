@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -362,6 +363,30 @@ function SectionKicker({ children }: { children: string }) {
   );
 }
 
+function HeroTruck({ lang }: { lang: Lang }) {
+  return (
+    <div className="hero-truck-scene">
+      <div className="hero-truck-road" aria-hidden />
+      <div className="hero-truck-rig">
+        <Image
+          src="/shidro-truck.png"
+          alt={lang === "fa" ? "کامیون شیدرو" : "Shidro truck"}
+          width={800}
+          height={533}
+          className="hero-truck-photo"
+          preload
+          unoptimized
+        />
+        <span className="hero-lamp hero-lamp-a" aria-hidden />
+        <span className="hero-lamp hero-lamp-b" aria-hidden />
+        <span className="hero-beam hero-beam-a" aria-hidden />
+        <span className="hero-beam hero-beam-b" aria-hidden />
+        <span className="hero-lamp-glow" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
 export function HomePage() {
   const { lang } = useShidbarCopy();
   const featured = services.filter((service) => service.group === "3pl").slice(0, 5);
@@ -392,22 +417,7 @@ export function HomePage() {
               </Link>
             </div>
           </div>
-          <div className="relative min-h-72">
-            <svg viewBox="0 0 520 340" className="h-full w-full" aria-hidden>
-              <rect x="0" y="230" width="520" height="110" fill="#0a1420" />
-              <path d="M0 250h520" stroke="#f0b429" strokeWidth="3" strokeDasharray="18 16" />
-              <rect x="48" y="118" width="150" height="112" rx="8" fill="#16324d" />
-              <rect x="68" y="142" width="28" height="36" fill="#f0b429" opacity="0.85" />
-              <rect x="108" y="142" width="28" height="36" fill="#7dd3e0" opacity="0.7" />
-              <rect x="148" y="142" width="28" height="36" fill="#f0b429" opacity="0.55" />
-              <rect x="250" y="168" width="190" height="62" rx="10" fill="#1d4f78" />
-              <rect x="292" y="132" width="92" height="42" rx="8" fill="#245f8d" />
-              <circle cx="292" cy="236" r="16" fill="#111827" />
-              <circle cx="400" cy="236" r="16" fill="#111827" />
-              <circle cx="292" cy="236" r="7" fill="#f0b429" />
-              <circle cx="400" cy="236" r="7" fill="#f0b429" />
-            </svg>
-          </div>
+          <HeroTruck lang={lang} />
         </div>
       </section>
 
