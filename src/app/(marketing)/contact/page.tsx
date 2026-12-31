@@ -36,7 +36,7 @@ export default function Page() {
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-14">
-      <p className="text-sm font-bold text-[#8d6a2f]">{SLOGAN}</p>
+      <p className="text-sm font-bold text-[#1f7a8c]">{SLOGAN}</p>
       <h1 className="mt-2 text-4xl font-black text-[#172033]">تماس با ما</h1>
       <p className="mt-5 text-lg leading-9 text-slate-700">
         برای استعلام حمل جاده‌ای، بررسی شرایط انبارداری یا هماهنگی تحویل بار به انبار شورآباد، با شیدرو تماس بگیرید یا فرم زیر را تکمیل کنید. برای اینکه بتوانیم درخواستتان را بررسی کنیم، نوع کالا، حجم تقریبی بار و مقصد را بنویسید.
@@ -78,7 +78,7 @@ export default function Page() {
             onChange={(event) => setForm((current) => ({ ...current, message: event.target.value }))}
           />
         </label>
-        <button type="submit" disabled={sending} className="rounded-full bg-[#172033] px-4 py-3 font-bold text-[#f7f1e6]">
+        <button type="submit" disabled={sending} className="rounded-full bg-[#f0b429] px-4 py-3 font-bold text-[#141b27]">
           {sending ? "در حال ارسال…" : "ارسال درخواست"}
         </button>
       </form>

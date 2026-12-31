@@ -52,7 +52,7 @@ export default function Page() {
             required
           />
         </label>
-        <button type="submit" disabled={sending} className="rounded-full bg-[#172033] px-4 py-3 font-bold text-[#f7f1e6]">
+        <button type="submit" disabled={sending} className="rounded-full bg-[#f0b429] px-4 py-3 font-bold text-[#141b27]">
           {sending ? "در حال ارسال…" : "ثبت درخواست"}
         </button>
       </form>

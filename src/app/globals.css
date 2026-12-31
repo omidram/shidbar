@@ -34,6 +34,12 @@
   --glass: rgb(18 26 40 / 0.78);
 }
 
+.shidro-hero {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(240, 180, 41, 0.18), transparent 26%),
+    linear-gradient(115deg, #071018 0%, #122033 52%, #0b1624 100%);
+}
+
 @keyframes partner-marquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
