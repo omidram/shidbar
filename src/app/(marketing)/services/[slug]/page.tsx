@@ -13,6 +13,7 @@ export default function Page() {
     <TextPage
       title={service.title[lang]}
       paragraphs={service.body[lang]}
+      points={service.points?.[lang]}
       action={{ href: "/request", label: lang === "fa" ? "درخواست این خدمت" : "Request this service" }}
     />
   );

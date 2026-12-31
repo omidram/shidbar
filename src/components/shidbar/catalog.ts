@@ -6,6 +6,7 @@ export type Service = {
   title: LocaleText;
   summary: LocaleText;
   body: { fa: string[]; en: string[] };
+  points?: { fa: string[]; en: string[] };
 };
 
 export const groups = {
@@ -13,21 +14,89 @@ export const groups = {
     href: "/3pl",
     title: { fa: "خدمات لجستیک (3PL)", en: "Logistics services (3PL)" },
     intro: {
-      fa: "کار انبار و پخش اینجاست: کالا تحویل گرفته می‌شود، سفارش آماده می‌شود و به فروشگاه یا مشتری می‌رسد. هر بار بیجک دارد و موجودی انبار با همان برگه سنجیده می‌شود.",
-      en: "This is the warehouse and distribution floor. Goods are received, orders are prepared, and freight leaves for a store or a customer. Each load has a bijak, and warehouse stock is checked against that sheet.",
+      fa: "کار انبار، امور کالایی و ارسال اینجاست: کالا تحویل گرفته می‌شود، روی شلف فروشگاه می‌نشیند و سفارش به شعب تهران و استان‌ها می‌رسد. هر بار بیجک دارد و موجودی انبار با همان برگه سنجیده می‌شود.",
+      en: "This is the warehouse, merchandise and dispatch floor. Goods are received, placed on the store shelf, and sent to Tehran and provincial branches. Each load has a bijak, and warehouse stock is checked against that sheet.",
     },
   },
   "4pl": {
     href: "/4pl",
     title: { fa: "مدیریت لجستیک (4PL)", en: "Logistics management (4PL)" },
     intro: {
-      fa: "این بخش هماهنگی است. برنامه‌ریزی، انتخاب راننده، کنترل موجودی و دیدن وضعیت بار از یک میز انجام می‌شود. نوع قرارداد هر تأمین‌کننده روی رسید خروج می‌آید.",
-      en: "This layer coordinates the work. Planning, driver choice, stock control and load status sit on one desk. Each supplier’s contract type is printed on the warehouse-exit receipt.",
+      fa: "این بخش هماهنگی است. پیگیری قرارداد، برنامه‌ریزی، انتخاب راننده، کنترل موجودی و دیدن وضعیت بار از یک میز انجام می‌شود. نوع قرارداد هر تأمین‌کننده روی رسید خروج می‌آید.",
+      en: "This layer coordinates the work. Contract follow-up, planning, driver choice, stock control and load status sit on one desk. Each supplier’s contract type is printed on the warehouse-exit receipt.",
     },
   },
 } as const;
 
 export const services: Service[] = [
+  {
+    slug: "merchandise",
+    group: "3pl",
+    title: { fa: "امور کالایی", en: "Merchandise affairs" },
+    summary: {
+      fa: "تحلیل فروش، بازرسی دوره‌ای، شلف، نماینده اختصاصی و اجرای پروموشن.",
+      en: "Sales analysis, periodic inspection, shelf space, a dedicated representative and promotions.",
+    },
+    body: {
+      fa: [
+        "امور کالایی کار حضور کالا در فروشگاه زنجیره‌ای است: شرایط فروش دیده می‌شود، شلف و چیدمان کنترل می‌شود و طرح پروموشن با نیروی متخصص اجرا می‌شود.",
+        "نماینده فروش اختصاصی در فروشگاه‌های زنجیره‌ای همین مسیر را دنبال می‌کند تا کالا در جای درست بماند و فروش قابل پیگیری باشد.",
+      ],
+      en: [
+        "Merchandise work is the product’s presence in the chain store: sales conditions are reviewed, shelf placement is checked, and promotions are run by specialist staff.",
+        "A dedicated sales representative follows that path across chain stores so the goods stay in the right place and sales stay trackable.",
+      ],
+    },
+    points: {
+      fa: [
+        "آنالیز شرایط و پیشنهاد راهکارهای افزایش فروش",
+        "مدیریت فروش و بازرسی‌های منظم و دوره‌ای",
+        "فضای شلف و چیدمان مناسب محصولات",
+        "نماینده فروش اختصاصی در سراسر فروشگاه‌های زنجیره‌ای",
+        "چیدمان محصولات و اجرای طرح‌های پروموشن و ایونت‌های مختلف توسط نیروهای متخصص چیدمان در سراسر فروشگاه‌های زنجیره‌ای",
+      ],
+      en: [
+        "Analyzing conditions and proposing ways to raise sales",
+        "Sales management and regular periodic inspections",
+        "Shelf space and proper product placement",
+        "A dedicated sales representative across chain stores",
+        "Product placement, promotions and events by specialist merchandisers across chain stores",
+      ],
+    },
+  },
+  {
+    slug: "order-dispatch",
+    group: "3pl",
+    title: { fa: "سفارش‌گیری و ارسال کالا", en: "Order taking and dispatch" },
+    summary: {
+      fa: "فروش سراسری، ارسال کمتر از ۲ روز کاری به تهران و کمتر از ۵ روز به استان‌ها.",
+      en: "Nationwide selling, under 2 working days to Tehran and under 5 to other provinces.",
+    },
+    body: {
+      fa: [
+        "تیم فروش تخصصی در سراسر ایران محصول قابل عرضه را معرفی می‌کند و سفارش لاین‌های مختلف را می‌گیرد. بعد از اخذ درخواست، شبکه لجستیک کالا را به شعب می‌رساند.",
+        "ارسال به کلیه شعب تهران کمتر از ۲ روز کاری است و به سایر استان‌ها، شامل فروشگاه‌های اصلی و فرعی، کمتر از ۵ روز کاری؛ مطابق استاندارد توزیع فروشگاه‌های زنجیره‌ای. رسید فاکتور از فروشگاه گرفته می‌شود و مغایرت احتمالی با شرکت پیگیری می‌شود.",
+      ],
+      en: [
+        "Specialist sales teams across Iran introduce the products and take orders for the different lines. After the request, the logistics network delivers to the branches.",
+        "Dispatch to every Tehran branch is under 2 working days, and to other provinces, including main and secondary stores, under 5 working days, to chain-store standards. Invoice receipts come back from the store, and any discrepancy is followed with the company.",
+      ],
+    },
+    points: {
+      fa: [
+        "بازاریابی، معرفی و سفارش‌گیری محصولات تولیدی قابل عرضه در لاین‌های مختلف توسط تیم‌های فروش تخصصی سراسر ایران",
+        "ارسال کالا کمتر از ۲ روز کاری از زمان اخذ درخواست توسط شبکه لجستیک به کلیه شعب تهران و کمتر از ۵ روز کاری به سایر استان‌ها، شامل فروشگاه‌های اصلی و فرعی سراسر ایران، مطابق با استانداردهای توزیع فروشگاه‌های زنجیره‌ای",
+        "دریافت رسید فاکتورها از فروشگاه‌های زنجیره‌ای",
+        "ارتباط مداوم با شرکت جهت رفع مغایرت‌های احتمالی در فروشگاه‌ها",
+      ],
+      en: [
+        "Marketing, introducing and taking orders for products across lines, by specialist sales teams throughout Iran",
+        "Dispatch in under 2 working days to every Tehran branch and under 5 working days to other provinces, covering main and secondary stores nationwide, to chain-store distribution standards",
+        "Collecting invoice receipts from chain stores",
+        "Staying in contact with the company to clear possible store discrepancies",
+      ],
+    },
+  },
   {
     slug: "warehousing",
     group: "3pl",
@@ -77,11 +146,11 @@ export const services: Service[] = [
     body: {
       fa: [
         "سفارش فروشگاه زنجیره‌ای با نام فروشگاه، شهر و تاریخ تحویل ثبت می‌شود. آماده‌سازی در انبار انجام می‌شود و رسید خروج، راننده و ماشین را مشخص می‌کند.",
-        "وقتی راننده برگه رسیدن را برگرداند، مدیر فایل را می‌گذارد و وضعیت «تمام شده» می‌شود. تأمین‌کننده همان بار را در فهرست به مقصد رسیده می‌بیند.",
+        "وقتی راننده برگه رسیدن را برگرداند، مدیر فایل را می‌گذارد و وضعیت «تمام شده» می‌شود. تأمین‌کننده همان بار را در فهرست به مقصد رسیده می‌بیند. رسید فاکتور از فروشگاه زنجیره‌ای گرفته می‌شود و اگر مغایرتی در فروشگاه باشد، پیگیری با شرکت ادامه پیدا می‌کند.",
       ],
       en: [
         "A chain-store order is registered with the store name, city and delivery date. The warehouse prepares it, and the exit receipt names the driver and the vehicle.",
-        "When the driver returns the arrival sheet, an admin uploads the file and the status becomes finished. The supplier sees that load on the arrived list.",
+        "When the driver returns the arrival sheet, an admin uploads the file and the status becomes finished. The supplier sees that load on the arrived list. The invoice receipt is collected from the chain store, and any store discrepancy stays in follow-up with the company.",
       ],
     },
   },
@@ -101,6 +170,43 @@ export const services: Service[] = [
       en: [
         "Retail distribution has many stops and a smaller drop at each one. Loads can be grouped by city, cargo type, carton count and ship time.",
         "An admin assigns one driver and one vehicle to a group that shares a route. The assignment receipt lists that group together.",
+      ],
+    },
+  },
+  {
+    slug: "contracts",
+    group: "4pl",
+    title: { fa: "پیگیری امور قراردادها", en: "Contract follow-up" },
+    summary: {
+      fa: "پرونده، تمدید، مصوبات کالایی، نرخ، وصول مطالبات و امور مالی.",
+      en: "Files, renewals, product approvals, rates, collections and finance.",
+    },
+    body: {
+      fa: [
+        "کار قرارداد از تشکیل پرونده و عقد قرارداد شروع می‌شود و با تمدید، به‌روزرسانی، مصوبه کالایی و تغییر نرخ ادامه پیدا می‌کند.",
+        "وصول مطالبات تولیدکنندگان طبق قرارداد با فروشگاه‌های زنجیره‌ای و پیگیری امور مالی هم در همین مسیر است تا حساب طرفین روشن بماند.",
+      ],
+      en: [
+        "Contract work starts with opening the file and signing, then continues through renewal, updates, product approvals and rate changes.",
+        "Collecting manufacturer receivables under the chain-store contracts, and following the financial side, stay on the same path so both accounts remain clear.",
+      ],
+    },
+    points: {
+      fa: [
+        "تشکیل پرونده و عقد قرارداد",
+        "تمدید و به‌روزرسانی قراردادها",
+        "پیگیری مصوبات کالایی",
+        "تغییر نرخ و اضافه کردن کالا",
+        "پیگیری وصول مطالبات تولیدکنندگان محترم طبق قراردادهای فی‌مابین با فروشگاه‌های زنجیره‌ای",
+        "پیگیری امور مالی",
+      ],
+      en: [
+        "Opening the file and signing the contract",
+        "Renewing and updating contracts",
+        "Following up product approvals",
+        "Rate changes and adding products",
+        "Following manufacturer receivables under the contracts with chain stores",
+        "Following financial affairs",
       ],
     },
   },

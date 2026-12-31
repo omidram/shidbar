@@ -6,7 +6,8 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState } from "react";
 import { groups, marketingNav, services, type NavItem } from "@/components/shidbar/catalog";
 import { EnamadSeal } from "@/components/shidbar/enamad";
-import { CONTRACT_PARTNERS, OFFICE_ADDRESS, OFFICE_PHONE, SLOGAN, SUPPORT_PHONES, WAREHOUSE_ADDRESS } from "@/lib/support-phones";
+import { COMPANY_ABOUT, COMPANY_CHANNELS, COMPANY_OFFERS } from "@/components/shidbar/company-copy";
+import { BRAND_NAME, CONTRACT_PARTNERS, LEGAL_NAME, OFFICE_ADDRESS, OFFICE_PHONE, SLOGAN, SUPPORT_PHONES, WAREHOUSE_ADDRESS } from "@/lib/support-phones";
 
 type Lang = "fa" | "en";
 
@@ -261,18 +262,22 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
               <p className="mt-4 text-base font-black text-[#e0b15a]">{lang === "fa" ? SLOGAN : "Shidro, toward the destination"}</p>
               <p className="mt-3 leading-7 text-[#f7f1e6]/70">
                 {lang === "fa"
-                  ? "شیدرو انبار، پخش و هماهنگی تحویل بار را برای برندهای طرف قرارداد انجام می‌دهد و وضعیت هر بار را از ثبت تا رسید مقصد روشن نگه می‌دارد."
-                  : "Shidro warehouses, distributes and coordinates delivery for contract brands, and keeps each load clear from registration to proof of arrival."}
+                  ? `${LEGAL_NAME} با نام تجاری ${BRAND_NAME} فروش، توزیع و حمل کالا را در فروشگاه‌های زنجیره‌ای و دیگر کانال‌های توزیع مدیریت می‌کند.`
+                  : `${LEGAL_NAME}, trading as Shidro, manages sales, distribution and freight for chain stores and other distribution channels.`}
               </p>
             </div>
             <div>
               <FooterTitle>{lang === "fa" ? "خدمات" : "Services"}</FooterTitle>
               <div className="mt-4 grid gap-2">
-                {services.slice(0, 6).map((service) => (
-                  <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/75 hover:text-white">
-                    {service.title[lang]}
-                  </Link>
-                ))}
+                {["contracts", "merchandise", "order-dispatch", "chain-stores", "warehousing", "retail"].map((slug) => {
+                  const service = services.find((item) => item.slug === slug);
+                  if (!service) return null;
+                  return (
+                    <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/75 hover:text-white">
+                      {service.title[lang]}
+                    </Link>
+                  );
+                })}
               </div>
             </div>
             <div>
@@ -401,7 +406,9 @@ function HeroTruck({ lang }: { lang: Lang }) {
 
 export function HomePage() {
   const { lang } = useShidbarCopy();
-  const featured = services.filter((service) => service.group === "3pl").slice(0, 5);
+  const featured = ["contracts", "merchandise", "order-dispatch", "chain-stores", "warehousing", "retail"]
+    .map((slug) => services.find((service) => service.slug === slug))
+    .filter((service): service is (typeof services)[number] => Boolean(service));
   const stats = [
     { value: "۵", label: lang === "fa" ? "انبار فعال" : "Active warehouses" },
     { value: String(CONTRACT_PARTNERS.length), label: lang === "fa" ? "برند طرف قرارداد" : "Contract brands" },
@@ -413,12 +420,14 @@ export function HomePage() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.05fr_0.95fr] md:py-24">
           <div>
             <p className="text-4xl font-black leading-[1.35] md:text-5xl">{lang === "fa" ? "شیدرو، به سمت مقصد" : "Shidro, toward the destination"}</p>
-            <h1 className="mt-5 text-2xl font-black text-[#f0b429] md:text-3xl">{lang === "fa" ? "شرکت لجستیک شیدرو" : "Shidro logistics"}</h1>
+            <h1 className="mt-5 text-2xl font-black text-[#f0b429] md:text-3xl">{lang === "fa" ? LEGAL_NAME : "Shidvar Tejarat Iranian"}</h1>
             <p className="mt-4 max-w-xl text-lg leading-9 text-white/80">
-              {lang === "fa" ? "انبارداری، پخش و هماهنگی تحویل بار برای برندهای طرف قرارداد" : "Warehousing, distribution and delivery coordination for contract brands"}
+              {lang === "fa" ? "فروش، توزیع و حمل کالا با نام تجاری شیدرو" : "Sales, distribution and freight, trading as Shidro"}
             </p>
             <p className="mt-2 max-w-xl leading-8 text-white/70">
-              {lang === "fa" ? "دپو، انبار شورآباد و پیگیری هر بار از ثبت تا رسید مقصد" : "Storage, the Shoorabad warehouse, and tracking from registration to proof of arrival"}
+              {lang === "fa"
+                ? "پیگیری قرارداد، امور کالایی و سفارش‌گیری تا ارسال به فروشگاه‌های زنجیره‌ای"
+                : "Contract follow-up, merchandise work, order taking and dispatch to chain stores"}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/login" className="rounded-full bg-[#f0b429] px-6 py-3 font-black text-[#141b27] shadow-[0_10px_24px_rgba(240,180,41,0.35)] hover:bg-[#ffc44d]">
@@ -438,16 +447,8 @@ export function HomePage() {
           <div>
             <SectionKicker>{lang === "fa" ? "در یک نگاه" : "At a glance"}</SectionKicker>
             <h2 className="mt-4 text-center text-3xl font-black md:text-start">{lang === "fa" ? "درباره شیدرو بیشتر بدانید" : "Learn more about Shidro"}</h2>
-            <p className="mt-5 leading-9 text-[#172033]/75">
-              {lang === "fa"
-                ? "شیدرو انبار، پخش و هماهنگی تحویل بار را برای برندهای طرف قرارداد انجام می‌دهد. هر بار با فاکتور، تعداد کارتن، مقصد و تاریخ ارسال ثبت می‌شود و وضعیت آن تا رسید مقصد در پنل دیده می‌شود."
-                : "Shidro warehouses, distributes and coordinates delivery for contract brands. Each load is registered with its invoice, cartons, destination and ship date, and its status stays visible until proof of arrival."}
-            </p>
-            <p className="mt-4 leading-9 text-[#172033]/75">
-              {lang === "fa"
-                ? "تمرکز کار روی ثبت دقیق، تأیید انبار، تخصیص راننده و بستن بار با فایل رسید است تا طرف قرارداد بداند کالا کجای مسیر است."
-                : "The work stays on accurate registration, warehouse confirmation, driver assignment and closing the load with the receipt file, so the contract party can see where the goods are."}
-            </p>
+            <p className="mt-5 leading-9 text-[#172033]/75">{COMPANY_ABOUT[lang][0]}</p>
+            <p className="mt-4 leading-9 text-[#172033]/75">{COMPANY_ABOUT[lang][1]}</p>
             <div className="mt-8 grid gap-3 rounded-[28px] bg-[#0b1220] p-6 text-white sm:grid-cols-3">
               {stats.map((item) => (
                 <div key={item.label} className="text-center">
@@ -472,13 +473,13 @@ export function HomePage() {
       <section className="bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <SectionKicker>{lang === "fa" ? "آنچه ارائه می‌دهیم" : "What we provide"}</SectionKicker>
-          <h2 className="mt-4 text-center text-3xl font-black">{lang === "fa" ? "خدمات شرکت لجستیک شیدرو" : "Shidro logistics services"}</h2>
+          <h2 className="mt-4 text-center text-3xl font-black">{lang === "fa" ? "خدمات شیدرو" : "Shidro services"}</h2>
           <p className="mx-auto mt-4 max-w-3xl text-center leading-8 text-[#172033]/70">
             {lang === "fa"
-              ? "انبارش، پخش و مدیریت لجستیک برای برندهایی که بار خود را از ثبت تا رسید مقصد پیگیری می‌کنند."
-              : "Warehousing, distribution and logistics management for brands that follow each load from registration to arrival."}
+              ? "پیگیری قرارداد، امور کالایی، سفارش‌گیری و ارسال، کنار انبار و توزیع فروشگاه‌های زنجیره‌ای."
+              : "Contract follow-up, merchandise work, order taking and dispatch, beside warehousing and chain-store distribution."}
           </p>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((service, index) => (
               <Link key={service.slug} href={`/services/${service.slug}`} className="rounded-[24px] bg-[#faf7f2] p-5 text-center shadow-[0_10px_24px_rgba(23,32,51,0.04)] hover:-translate-y-0.5">
                 <p className="text-sm font-black text-[#172033]/35">0{index + 1}</p>
@@ -494,14 +495,39 @@ export function HomePage() {
         </div>
       </section>
 
+      <section className="bg-[#faf7f2]">
+        <div className="mx-auto max-w-6xl px-4 py-16">
+          <SectionKicker>{lang === "fa" ? "حوزه‌های کار" : "Work areas"}</SectionKicker>
+          <h2 className="mt-4 text-center text-3xl font-black">{lang === "fa" ? "از قرارداد تا شلف و ارسال" : "From the contract to the shelf and dispatch"}</h2>
+          <div className="mt-10 grid gap-4 lg:grid-cols-3">
+            {COMPANY_OFFERS.map((offer) => (
+              <article key={offer.slug} className="rounded-[24px] bg-white p-6 shadow-[0_10px_24px_rgba(23,32,51,0.04)]">
+                <h3 className="text-xl font-black">{offer.title[lang]}</h3>
+                <ul className="mt-4 grid gap-2 text-sm leading-7 text-[#172033]/75">
+                  {offer.items.map((item) => (
+                    <li key={item.fa} className="flex gap-2">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#f0b429]" />
+                      <span>{item[lang]}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link href={`/services/${offer.slug}`} className="mt-5 inline-block text-sm font-bold text-[#1f7a8c]">
+                  {lang === "fa" ? "اطلاعات بیشتر" : "More"}
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <section className="bg-[linear-gradient(120deg,#0b1220_0%,#123152_55%,#0b1220_100%)] text-white">
         <div className="mx-auto max-w-3xl px-4 py-16 text-center">
           <p className="text-sm font-bold text-[#f0b429]">{lang === "fa" ? "با ما همراه شوید" : "Work with us"}</p>
           <h2 className="mt-3 text-3xl font-black">{lang === "fa" ? "برای همکاری با ما آماده اید؟" : "Ready to work with us?"}</h2>
           <p className="mt-4 leading-8 text-white/75">
             {lang === "fa"
-              ? "برای استعلام حمل، بررسی شرایط انبارداری یا هماهنگی تحویل بار به انبار شورآباد، نوع کالا، حجم تقریبی و مقصد را بنویسید."
-              : "For freight, warehousing or delivery to the Shoorabad warehouse, send the cargo type, approximate volume and destination."}
+              ? "برای پیگیری قرارداد، امور کالایی، سفارش‌گیری یا ارسال به فروشگاه‌های زنجیره‌ای، نوع کالا، حجم تقریبی و مقصد را بنویسید."
+              : "For contract follow-up, merchandise work, order taking or dispatch to chain stores, send the cargo type, approximate volume and destination."}
           </p>
           <Link href="/contact" className="mt-8 inline-flex rounded-full bg-[#f0b429] px-8 py-3 font-black text-[#141b27] shadow-[0_10px_24px_rgba(240,180,41,0.35)]">
             {lang === "fa" ? "تماس با ما" : "Contact us"}
@@ -528,14 +554,11 @@ export function HomePage() {
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 md:grid-cols-[0.8fr_1.2fr]">
           <div>
             <h2 className="text-3xl font-black">{lang === "fa" ? "چرا شیدرو؟" : "Why Shidro?"}</h2>
-            <p className="mt-4 text-lg text-[#f0b429]">{lang === "fa" ? "در لجستیک، اعتماد با پیگیری ساخته می‌شود" : "In logistics, trust is built by follow-up"}</p>
+            <p className="mt-4 text-lg text-[#f0b429]">{lang === "fa" ? "خدمات منظم، قابل پیگیری و دقیق" : "Regular, trackable and accurate service"}</p>
           </div>
           <div className="leading-9 text-white/80">
-            <p>
-              {lang === "fa"
-                ? "طرف قرارداد بار را ثبت می‌کند، مدیر دریافت انبار را تأیید می‌کند، راننده مشخص می‌شود و رسیدن به مقصد با فایل رسید بسته می‌شود. همین مسیر باعث می‌شود وضعیت هر بار برای تأمین‌کننده روشن بماند."
-                : "The contract party registers the load, an admin confirms warehouse receipt, a driver is assigned, and arrival is closed with the receipt file. That path keeps each load clear for the supplier."}
-            </p>
+            <p>{COMPANY_ABOUT[lang][2]}</p>
+            <p className="mt-4">{COMPANY_ABOUT[lang][3]}</p>
             <p className="mt-4 font-bold text-[#f0b429]">{lang === "fa" ? "وقتی زمان تحویل مهم است، وضعیت بار باید دیده شود." : "When delivery timing matters, the load status has to stay visible."}</p>
           </div>
         </div>
@@ -565,7 +588,17 @@ export function ServiceGroup({ group }: { group: "3pl" | "4pl" }) {
   );
 }
 
-export function TextPage({ title, paragraphs, action }: { title: string; paragraphs: string[]; action?: { href: string; label: string } }) {
+export function TextPage({
+  title,
+  paragraphs,
+  points,
+  action,
+}: {
+  title: string;
+  paragraphs: string[];
+  points?: string[];
+  action?: { href: string; label: string };
+}) {
   return (
     <main className="mx-auto max-w-4xl px-4 py-14">
       <h1 className="text-4xl font-black text-[#172033]">{title}</h1>
@@ -574,11 +607,61 @@ export function TextPage({ title, paragraphs, action }: { title: string; paragra
           {paragraph}
         </p>
       ))}
+      {points?.length ? (
+        <ul className="mt-6 grid gap-3">
+          {points.map((point) => (
+            <li key={point} className="rounded-2xl border border-[#e6dfd2] bg-white px-4 py-3 leading-8 text-slate-700">
+              {point}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {action ? (
         <Link href={action.href} className="mt-8 inline-flex rounded-full bg-[#f0b429] px-5 py-3 font-bold text-[#141b27]">
           {action.label}
         </Link>
       ) : null}
+    </main>
+  );
+}
+
+export function AboutPage() {
+  const { lang } = useShidbarCopy();
+  return (
+    <main className="mx-auto max-w-4xl px-4 py-14">
+      <p className="text-sm font-bold text-[#1f7a8c]">{lang === "fa" ? SLOGAN : "Shidro, toward the destination"}</p>
+      <h1 className="mt-2 text-4xl font-black text-[#172033]">{lang === "fa" ? "درباره شیدرو" : "About Shidro"}</h1>
+      {COMPANY_ABOUT[lang].map((paragraph) => (
+        <p key={paragraph} className="mt-5 text-lg leading-9 text-slate-700">
+          {paragraph}
+        </p>
+      ))}
+      <h2 className="mt-10 text-2xl font-black">{lang === "fa" ? "کانال‌های توزیع" : "Distribution channels"}</h2>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {COMPANY_CHANNELS.map((channel) => (
+          <span key={channel.fa} className="rounded-full bg-[#faf7f2] px-4 py-2 text-sm font-bold text-[#172033]">
+            {channel[lang]}
+          </span>
+        ))}
+      </div>
+      <div className="mt-10 grid gap-4">
+        {COMPANY_OFFERS.map((offer) => (
+          <section key={offer.slug} className="rounded-[24px] border border-[#e6dfd2] bg-white p-6">
+            <h2 className="text-2xl font-black">{offer.title[lang]}</h2>
+            <ul className="mt-4 grid gap-2 leading-8 text-slate-700">
+              {offer.items.map((item) => (
+                <li key={item.fa}>{item[lang]}</li>
+              ))}
+            </ul>
+            <Link href={`/services/${offer.slug}`} className="mt-4 inline-block text-sm font-bold text-[#1f7a8c]">
+              {lang === "fa" ? "صفحه این خدمت" : "Service page"}
+            </Link>
+          </section>
+        ))}
+      </div>
+      <p className="mt-8 leading-8 text-slate-700">
+        {lang === "fa" ? `دفتر: ${SUPPORT_PHONES.join("، ")}` : `Office: ${SUPPORT_PHONES.join(", ")}`}
+      </p>
     </main>
   );
 }

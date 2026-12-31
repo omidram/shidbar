@@ -22,7 +22,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   title: "شیدرو",
-  description: "لجستیک، انبارداری و پخش شیدرو",
+  description: "فروش، توزیع و حمل کالای شیدرو برای فروشگاه‌های زنجیره‌ای و دیگر کانال‌های توزیع",
   icons: { icon: "/shidro-logo.png", apple: "/shidro-logo.png" },
 };
 
