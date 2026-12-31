@@ -14,6 +14,7 @@ import { ShamsiDateInput } from "@/components/ui/shamsi-date-input";
 import { api, formatApiError, isAuthError } from "@/lib/api";
 import { IRAN_PROVINCES, provinceOf } from "@/lib/geo/iran-provinces";
 import { JALALI_MONTHS, toJalali, todayIso } from "@/lib/shamsi";
+import { COST_TITLES, STORE_NAMES, WAREHOUSE_NAMES } from "@/lib/shidro-lists";
 import { formatDate, formatMoney, formatNumber } from "@/lib/utils";
 
 const STATUS: Record<string, string> = {
@@ -43,6 +44,8 @@ export type ShidbarLoad = {
   invoiceNumber: string;
   brandName: string;
   storeName: string;
+  branchName?: string;
+  distributorName?: string;
   cargoType: string;
   cartonCount: number;
   cargoAmount: number;
@@ -91,7 +94,12 @@ export type ShidbarLoad = {
   invoiceIssuedNumber?: string | null;
   invoiceIssuedAmount?: number | null;
   deliveryReceiptName?: string | null;
+  bijakFileName?: string | null;
+  costTitle?: string;
+  costAmount?: number;
+  costNote?: string;
   createdAt?: string;
+  warehouseReceivedAt?: string | null;
   departedAt?: string | null;
   supplier: { id: string; displayName: string; companyName: string; phone: string; contractType: string };
   group?: ShidbarLoad[];
@@ -189,6 +197,188 @@ async function fileBase64(file: File) {
   return btoa(binary);
 }
 
+function dayLabel(value?: string | null) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  const item = toJalali(date);
+  return `${item.jy}/${String(item.jm).padStart(2, "0")}/${String(item.jd).padStart(2, "0")}`;
+}
+
+function CostEditor({
+  row,
+  onRun,
+}: {
+  row: ShidbarLoad;
+  onRun: (path: string, body?: unknown, message?: string) => Promise<void>;
+}) {
+  const [costTitle, setCostTitle] = useState(row.costTitle || "");
+  const [costAmount, setCostAmount] = useState(row.costAmount ? String(row.costAmount) : "");
+  const [costNote, setCostNote] = useState(row.costNote || "");
+  useEffect(() => {
+    setCostTitle(row.costTitle || "");
+    setCostAmount(row.costAmount ? String(row.costAmount) : "");
+    setCostNote(row.costNote || "");
+  }, [row.costTitle, row.costAmount, row.costNote]);
+  return (
+    <div className="flex min-w-[28rem] flex-wrap items-center gap-2">
+      <select className="h-9 rounded-xl border border-border bg-background px-2" value={costTitle} onChange={(event) => setCostTitle(event.target.value)}>
+        <option value="">انتخاب</option>
+        {COST_TITLES.map((title) => (
+          <option key={title} value={title}>
+            {title}
+          </option>
+        ))}
+      </select>
+      <input className="h-9 w-28 rounded-xl border border-border bg-background px-2" inputMode="numeric" value={costAmount} onChange={(event) => setCostAmount(event.target.value)} placeholder="مبلغ" />
+      <input className="h-9 w-40 rounded-xl border border-border bg-background px-2" value={costNote} onChange={(event) => setCostNote(event.target.value)} placeholder="توضیحات" />
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={!costTitle}
+        onClick={() => void onRun(`/shidbar/loads/${row.id}/cost`, { costTitle, costAmount: Number(costAmount || 0), costNote }, "هزینه ثبت شد")}
+      >
+        ثبت هزینه
+      </Button>
+    </div>
+  );
+}
+
+function LoadTable({
+  rows,
+  kind,
+  admin,
+  selected,
+  onToggle,
+  onRun,
+}: {
+  rows: ShidbarLoad[];
+  kind: string;
+  admin?: boolean;
+  selected?: Set<string>;
+  onToggle?: (id: string) => void;
+  onRun?: (path: string, body?: unknown, message?: string) => Promise<void>;
+}) {
+  const headers =
+    kind === "transit"
+      ? ["ردیف", "تاریخ ارسال", "نام شرکت", "نام فروشگاه", "شعبه", "شماره فاکتور", "ریال فاکتور", "تعداد کارتون", "تاریخ تحویل به فروشگاه", "نام راننده", "توضیحات"]
+      : kind === "arrived"
+        ? ["ردیف", "نام شرکت", "نام فروشگاه", "شعبه", "شماره فاکتور", "ریال", "تعداد کارتون", "رسید", "عنوان هزینه", "مبلغ هزینه", "توضیحات"]
+        : ["ردیف", "تاریخ", "دریافت‌کننده", "انبار", "توزیع‌کننده", "نام شرکت", "نام فروشگاه", "شعبه", "استان", "شهرستان", "شهر", "شماره فاکتور", "ریال فاکتور", "تعداد کارتون", "تاریخ تحویل به فروشگاه", "بیجک"];
+  return (
+    <div className="overflow-x-auto rounded-3xl border border-border bg-surface">
+      <table className="min-w-full text-right text-sm">
+        <thead className="bg-background">
+          <tr>
+            {selected ? <th className="px-3 py-2">انتخاب</th> : null}
+            {headers.map((header) => (
+              <th key={header} className="whitespace-nowrap px-3 py-2 font-bold">
+                {header}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.length ? (
+            rows.map((row, index) => (
+              <tr key={row.id} className="border-t border-border">
+                {selected ? (
+                  <td className="px-3 py-2">
+                    <input type="checkbox" checked={selected.has(row.id)} onChange={() => onToggle?.(row.id)} />
+                  </td>
+                ) : null}
+                {kind === "transit" ? (
+                  <>
+                    <td className="px-3 py-2">{formatNumber(index + 1)}</td>
+                    <td className="px-3 py-2">{dayLabel(row.departedAt)}</td>
+                    <td className="px-3 py-2">{row.brandName}</td>
+                    <td className="px-3 py-2">{row.storeName}</td>
+                    <td className="px-3 py-2">{row.branchName || "—"}</td>
+                    <td className="px-3 py-2">{row.invoiceNumber}</td>
+                    <td className="px-3 py-2">{formatMoney(row.cargoAmount)}</td>
+                    <td className="px-3 py-2">{formatNumber(row.cartonCount)}</td>
+                    <td className="px-3 py-2">{dayLabel(row.promisedDeliveryAt)}</td>
+                    <td className="px-3 py-2">{row.driverName || "—"}</td>
+                    <td className="px-3 py-2">
+                      {row.notes || "—"}
+                      <a className="mr-2 text-primary" href={`/print/driver/${row.id}`} target="_blank" rel="noreferrer">
+                        صورتحساب راننده
+                      </a>
+                    </td>
+                  </>
+                ) : kind === "arrived" ? (
+                  <>
+                    <td className="px-3 py-2">{formatNumber(index + 1)}</td>
+                    <td className="px-3 py-2">{row.brandName}</td>
+                    <td className="px-3 py-2">{row.storeName}</td>
+                    <td className="px-3 py-2">{row.branchName || "—"}</td>
+                    <td className="px-3 py-2">{row.invoiceNumber}</td>
+                    <td className="px-3 py-2">{formatMoney(row.cargoAmount)}</td>
+                    <td className="px-3 py-2">{formatNumber(row.cartonCount)}</td>
+                    <td className="px-3 py-2">
+                      {row.deliveryReceiptName ? (
+                        <a className="text-primary" href={`/api/v1/shidbar/loads/${row.id}/file`} target="_blank" rel="noreferrer">
+                          {row.deliveryReceiptName}
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    {admin && onRun ? (
+                      <td className="px-3 py-2" colSpan={3}>
+                        <CostEditor row={row} onRun={onRun} />
+                      </td>
+                    ) : (
+                      <>
+                        <td className="px-3 py-2">{row.costTitle || "—"}</td>
+                        <td className="px-3 py-2">{formatMoney(row.costAmount || 0)}</td>
+                        <td className="px-3 py-2">{row.costNote || "—"}</td>
+                      </>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <td className="px-3 py-2">{formatNumber(index + 1)}</td>
+                    <td className="px-3 py-2">{dayLabel(row.warehouseReceivedAt || row.createdAt)}</td>
+                    <td className="px-3 py-2">{row.receiverName || "—"}</td>
+                    <td className="px-3 py-2">{row.warehouseName}</td>
+                    <td className="px-3 py-2">{row.distributorName || "—"}</td>
+                    <td className="px-3 py-2">{row.brandName}</td>
+                    <td className="px-3 py-2">{row.storeName}</td>
+                    <td className="px-3 py-2">{row.branchName || "—"}</td>
+                    <td className="px-3 py-2">{row.province}</td>
+                    <td className="px-3 py-2">{row.county || "—"}</td>
+                    <td className="px-3 py-2">{row.city}</td>
+                    <td className="px-3 py-2">{row.invoiceNumber}</td>
+                    <td className="px-3 py-2">{formatMoney(row.cargoAmount)}</td>
+                    <td className="px-3 py-2">{formatNumber(row.cartonCount)}</td>
+                    <td className="px-3 py-2">{dayLabel(row.promisedDeliveryAt)}</td>
+                    <td className="px-3 py-2">
+                      {row.bijakFileName ? (
+                        <a className="text-primary" href={`/api/v1/shidbar/loads/${row.id}/bijak`}>
+                          {row.bijakFileName}
+                        </a>
+                      ) : (
+                        "پس از تأیید"
+                      )}
+                    </td>
+                  </>
+                )}
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td className="px-3 py-4 text-muted" colSpan={headers.length + (selected ? 1 : 0)}>
+                موردی نیست.
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function LoadRows({
   rows,
   selected,
@@ -256,6 +446,11 @@ export function ShidbarPanel({ section }: { section: string[] }) {
     queryKey: ["shidbar-loads", view || "all"],
     queryFn: () => api<ShidbarLoad[]>(`/shidbar/loads${view ? `?view=${view}` : ""}`),
     enabled: Boolean(me.data) && key !== "load",
+  });
+  const pending = useQuery({
+    queryKey: ["shidbar-loads", "pending"],
+    queryFn: () => api<ShidbarLoad[]>("/shidbar/loads?view=pending"),
+    enabled: Boolean(me.data) && key === "current" && me.data?.role === "ADMIN",
   });
   const one = useQuery({
     queryKey: ["shidbar-load", loadId],
@@ -328,6 +523,7 @@ export function ShidbarPanel({ section }: { section: string[] }) {
         {view ? (
           <LoadBoard
             rows={loads.data ?? []}
+            pending={pending.data ?? []}
             loading={loads.isLoading}
             mode={key}
             admin={account.role === "ADMIN"}
@@ -430,7 +626,7 @@ function DepotFields({
   onBay: (id: string) => void;
 }) {
   const q = useQuery({ queryKey: ["shidbar-depots"], queryFn: () => api<Depot[]>("/shidbar/depots") });
-  const warehouses = (q.data ?? []).filter((row) => row.kind === "WAREHOUSE" && row.status === "ACTIVE");
+  const warehouses = (q.data ?? []).filter((row) => row.kind === "WAREHOUSE" && row.status === "ACTIVE" && (WAREHOUSE_NAMES as readonly string[]).includes(row.name));
   const bays = (q.data ?? []).filter((row) => row.kind === "BAY" && row.parentId === warehouseId && row.status === "ACTIVE");
   useEffect(() => {
     if (!warehouseId && warehouses.length) onWarehouse(warehouses[0].id);
@@ -574,6 +770,7 @@ function NewLoad() {
     invoiceNumber: "",
     brandName: "",
     storeName: "",
+    branchName: "",
     cargoType: "",
     cartonCount: "",
     cargoAmount: "",
@@ -609,8 +806,8 @@ function NewLoad() {
           shippingCost: Number(form.shippingCost || 0),
         }),
       });
-      toast.success("بار ثبت شد و بیجک صادر شد");
-      window.location.href = `/print/bijak/${created.id}`;
+      toast.success("بار ثبت شد و برای تأیید مدیر ارسال شد");
+      window.location.href = "/panel/registered";
     } catch (error) {
       toast.error(formatApiError(error, "ثبت بار انجام نشد"));
       setSaving(false);
@@ -662,7 +859,17 @@ function NewLoad() {
           <Input value={form.brandName} onChange={(event) => set("brandName", event.target.value)} required />
         </Field>
         <Field label="نام فروشگاه">
-          <Input value={form.storeName} onChange={(event) => set("storeName", event.target.value)} required />
+          <select className="h-11 w-full rounded-2xl border border-border bg-background px-3" value={form.storeName} onChange={(event) => set("storeName", event.target.value)} required>
+            <option value="">انتخاب فروشگاه</option>
+            {STORE_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="شعبه">
+          <Input value={form.branchName} onChange={(event) => set("branchName", event.target.value)} />
         </Field>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label="نام گیرنده">
@@ -730,7 +937,7 @@ function NewLoad() {
           <Input value={form.notes} onChange={(event) => set("notes", event.target.value)} />
         </Field>
         <Button type="submit" disabled={saving}>
-          {saving ? "در حال ثبت…" : "ثبت بار و صدور بیجک"}
+          {saving ? "در حال ثبت…" : "ثبت بار و ارسال برای تأیید"}
         </Button>
       </Card>
     </form>
@@ -739,6 +946,7 @@ function NewLoad() {
 
 function LoadBoard({
   rows,
+  pending = [],
   loading,
   mode,
   admin,
@@ -746,6 +954,7 @@ function LoadBoard({
   onExport,
 }: {
   rows: ShidbarLoad[];
+  pending?: ShidbarLoad[];
   loading: boolean;
   mode: string;
   admin?: boolean;
@@ -753,6 +962,9 @@ function LoadBoard({
   onExport: (template?: boolean) => Promise<void>;
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [distributorName, setDistributorName] = useState("");
+  const [approvedAt, setApprovedAt] = useState(todayIso());
+  const [approveWarehouse, setApproveWarehouse] = useState("");
   const [sort, setSort] = useState<"shipAt" | "cartonCount" | "cargoType" | "city">("shipAt");
   const [driver, setDriver] = useState({
     driverName: "",
@@ -812,10 +1024,47 @@ function LoadBoard({
             ))
           : null}
       </div>
-      {mode === "active" && ids.length ? (
-        <Button type="button" onClick={() => void onRun("/shidbar/loads/receive", { ids }, "تحویل انبار ثبت شد")}>
-          تحویل در انبار گرفته شد
-        </Button>
+      {(mode === "active" || mode === "current") && admin ? (
+        <Card className="grid gap-3">
+          <h2 className="font-bold">تأیید بار ثبت‌شده</h2>
+          <p className="text-sm text-muted">بارهای ثبت‌شده طرف قرارداد در جدول زیر است. بعد از نوشتن توزیع‌کننده و تاریخ، بار تأیید می‌شود و فایل بیجک ساخته می‌شود.</p>
+          <LoadTable
+            rows={mode === "current" ? pending : rows.filter((row) => row.status === "REGISTERED")}
+            kind="pending"
+            selected={selected}
+            onToggle={(id) => toggle(id)}
+          />
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="توزیع‌کننده">
+              <Input value={distributorName} onChange={(event) => setDistributorName(event.target.value)} />
+            </Field>
+            <Field label="تاریخ">
+              <ShamsiDateInput value={approvedAt} onChange={setApprovedAt} />
+            </Field>
+            <Field label="انبار">
+              <select className="h-11 w-full rounded-2xl border border-border bg-background px-3" value={approveWarehouse} onChange={(event) => setApproveWarehouse(event.target.value)}>
+                <option value="">همان انبار ثبت‌شده</option>
+                {WAREHOUSE_NAMES.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          </div>
+          <Button
+            type="button"
+            disabled={!ids.length || distributorName.trim().length < 2}
+            onClick={() =>
+              void onRun("/shidbar/loads/receive", { ids, distributorName, approvedAt, warehouseName: approveWarehouse || undefined }, "بار تأیید شد و فایل بیجک ساخته شد").then(() => {
+                setSelected(new Set());
+                setDistributorName("");
+              })
+            }
+          >
+            تأیید بارهای انتخاب‌شده
+          </Button>
+        </Card>
       ) : null}
       {mode === "drivers" ? (
         <Card className="grid gap-3 sm:grid-cols-2">
@@ -864,9 +1113,12 @@ function LoadBoard({
           صدور رسید خروج از انبار
         </Button>
       ) : null}
+      {mode === "current" || mode === "transit" || mode === "arrived" ? (
+        <LoadTable rows={sorted} kind={mode} admin={admin} onRun={onRun} />
+      ) : (
       <LoadRows
-        rows={sorted}
-        selected={mode === "active" || mode === "drivers" || mode === "exit" ? selected : undefined}
+        rows={mode === "active" ? sorted.filter((row) => row.status === "REGISTERED") : sorted}
+        selected={mode === "active" || mode === "current" || mode === "drivers" || mode === "exit" ? selected : undefined}
         onToggle={
           mode === "active" || mode === "drivers" || mode === "exit"
             ? (id) => {
@@ -911,6 +1163,7 @@ function LoadBoard({
               : undefined
         }
       />
+      )}
     </div>
   );
 }

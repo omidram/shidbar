@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import ExcelJS from "exceljs";
 import type { NextRequest } from "next/server";
 import { JALALI_MONTHS, toFaDigits, toJalali } from "@/lib/shamsi";
+import { COST_TITLES, WAREHOUSE_NAMES, isStoreName, isWarehouseName } from "@/lib/shidro-lists";
 import { config } from "@/server/config";
 import { prisma } from "@/server/db";
 import { Errors } from "@/server/errors";
@@ -59,6 +61,7 @@ type LoadInput = {
   invoiceNumber: string;
   brandName: string;
   storeName: string;
+  branchName?: string;
   cargoType: string;
   cartonCount: number;
   cargoAmount: number;
@@ -95,7 +98,8 @@ const VIEWS: Record<string, string[] | "invoices"> = {
   drivers: ["IN_WAREHOUSE", "ASSIGNED"],
   exit: ["ASSIGNED"],
   pod: ["IN_TRANSIT"],
-  current: ["REGISTERED", "IN_WAREHOUSE", "ASSIGNED"],
+  pending: ["REGISTERED"],
+  current: ["IN_WAREHOUSE", "ASSIGNED"],
   transit: ["IN_TRANSIT"],
   arrived: ["DELIVERED"],
   invoices: "invoices",
@@ -161,6 +165,8 @@ function mapLoad(row: {
   invoiceNumber: string;
   brandName: string;
   storeName: string;
+  branchName: string;
+  distributorName: string;
   cargoType: string;
   cartonCount: number;
   cargoAmount: { toString(): string };
@@ -169,6 +175,10 @@ function mapLoad(row: {
   city: string;
   warehouseName: string;
   bayName: string;
+  bijakFileName: string | null;
+  costTitle: string;
+  costAmount: { toString(): string };
+  costNote: string;
   receiverName: string;
   receiverPhone: string;
   address: string;
@@ -206,6 +216,8 @@ function mapLoad(row: {
     invoiceNumber: row.invoiceNumber,
     brandName: row.brandName,
     storeName: row.storeName,
+    branchName: row.branchName,
+    distributorName: row.distributorName,
     cargoType: row.cargoType,
     cartonCount: row.cartonCount,
     cargoAmount: Number(row.cargoAmount),
@@ -214,6 +226,10 @@ function mapLoad(row: {
     city: row.city,
     warehouseName: row.warehouseName,
     bayName: row.bayName,
+    bijakFileName: row.bijakFileName,
+    costTitle: row.costTitle,
+    costAmount: Number(row.costAmount),
+    costNote: row.costNote,
     receiverName: row.receiverName,
     receiverPhone: row.receiverPhone,
     address: row.address,
@@ -469,6 +485,7 @@ function cleanLoad(input: LoadInput): LoadInput {
   if (!input.invoiceNumber?.trim() || !input.brandName?.trim() || !input.storeName?.trim() || !input.cargoType?.trim()) {
     throw Errors.validation({ form: ["شماره فاکتور، شرکت، فروشگاه و نوع بار لازم است"] });
   }
+  if (!isStoreName(input.storeName.trim())) throw Errors.validation({ storeName: ["فروشگاه را از فهرست انتخاب کنید"] });
   if (!input.province?.trim() || !input.city?.trim() || !shipAt) {
     throw Errors.validation({ form: ["استان، شهر و تاریخ ارسال لازم است"] });
   }
@@ -477,13 +494,14 @@ function cleanLoad(input: LoadInput): LoadInput {
     invoiceNumber: input.invoiceNumber.trim(),
     brandName: input.brandName.trim(),
     storeName: input.storeName.trim(),
+    branchName: input.branchName?.trim() || "",
     cargoType: input.cargoType.trim(),
     cartonCount,
     cargoAmount,
     province: input.province.trim(),
     county: input.county?.trim() || undefined,
     city: input.city.trim(),
-    warehouseName: input.warehouseName?.trim() || "شورآباد",
+    warehouseName: input.warehouseName?.trim() || "انبار شورآباد",
     bayName: input.bayName?.trim() || "",
     receivedAt: asDate(input.receivedAt) || undefined,
     promisedDeliveryAt: asDate(input.promisedDeliveryAt) || undefined,
@@ -550,17 +568,24 @@ async function loadsByIds(ids: string[]) {
 }
 
 async function ensureDefaultDepot() {
-  const count = await prisma.shidbarDepot.count();
-  if (count > 0) return;
-  await prisma.shidbarDepot.create({ data: { name: "شورآباد", kind: "WAREHOUSE", city: "تهران", address: "شورآباد" } });
+  for (const name of WAREHOUSE_NAMES) {
+    const existing = await prisma.shidbarDepot.findFirst({ where: { kind: "WAREHOUSE", name } });
+    if (!existing) await prisma.shidbarDepot.create({ data: { name, kind: "WAREHOUSE", city: "تهران", address: name } });
+  }
 }
 
 async function placeLoad(input: LoadInput) {
   await ensureDefaultDepot();
   const warehouse = input.warehouseId
     ? await prisma.shidbarDepot.findFirst({ where: { id: input.warehouseId, kind: "WAREHOUSE", status: "ACTIVE" } })
-    : await prisma.shidbarDepot.findFirst({ where: { kind: "WAREHOUSE", name: input.warehouseName?.trim() || "شورآباد", status: "ACTIVE" } });
-  if (!warehouse) throw Errors.validation({ warehouse: ["انبار را از فهرست انتخاب کنید"] });
+    : await prisma.shidbarDepot.findFirst({
+        where: {
+          kind: "WAREHOUSE",
+          name: input.warehouseName?.trim() === "شورآباد" ? "انبار شورآباد" : input.warehouseName?.trim() || "انبار شورآباد",
+          status: "ACTIVE",
+        },
+      });
+  if (!warehouse || !isWarehouseName(warehouse.name)) throw Errors.validation({ warehouse: ["انبار را از فهرست انتخاب کنید"] });
   const bayKey = input.bayId?.trim() || input.bayName?.trim();
   if (!bayKey) return { warehouseName: warehouse.name, bayName: "" };
   const bay = input.bayId
@@ -629,13 +654,14 @@ export async function createShidbarLoad(account: { id: string; role: string }, i
       invoiceNumber: clean.invoiceNumber,
       brandName: clean.brandName,
       storeName: clean.storeName,
+      branchName: clean.branchName || "",
       cargoType: clean.cargoType,
       cartonCount: clean.cartonCount,
       cargoAmount: clean.cargoAmount,
       province: clean.province,
       county: clean.county,
       city: clean.city,
-      warehouseName: clean.warehouseName || "شورآباد",
+      warehouseName: clean.warehouseName || "انبار شورآباد",
       bayName: clean.bayName || "",
       receiverName: clean.receiverName || "",
       receiverPhone: clean.receiverPhone || "",
@@ -684,16 +710,116 @@ export async function getShidbarLoad(account: { id: string; role: string }, id: 
   return { ...mapLoad(row), group };
 }
 
-export async function receiveShidbarLoads(account: { role: string }, ids: string[]) {
+function jalaliLabel(date: Date) {
+  const item = toJalali(date);
+  return `${item.jy}/${String(item.jm).padStart(2, "0")}/${String(item.jd).padStart(2, "0")}`;
+}
+
+async function writeBijakFile(row: {
+  id: string;
+  bijakNumber: string;
+  brandName: string;
+  storeName: string;
+  branchName: string;
+  invoiceNumber: string;
+  cargoType: string;
+  cartonCount: number;
+  cargoAmount: { toString(): string };
+  shippingCost: { toString(): string };
+  province: string;
+  city: string;
+  warehouseReceivedAt: Date | null;
+}) {
+  const template = ["templates/bijak.xlsx", "../templates/bijak.xlsx", "../../templates/bijak.xlsx"]
+    .map((item) => path.resolve(process.cwd(), item))
+    .find((item) => existsSync(item));
+  if (!template) throw Errors.conflict("الگوی بیجک پیدا نشد");
+  const workbook = new ExcelJS.Workbook();
+  await workbook.xlsx.readFile(template);
+  const sheet = workbook.worksheets[0];
+  const when = row.warehouseReceivedAt ?? new Date();
+  sheet.getCell("C5").value = row.bijakNumber;
+  sheet.getCell("H5").value = jalaliLabel(when);
+  sheet.getCell("B11").value = `فرستنده : ${row.brandName}`;
+  sheet.getCell("H11").value = [row.province, row.city].filter(Boolean).join("، ");
+  sheet.getCell("B12").value = `فروشگاه : ${row.storeName}${row.branchName ? ` ${row.branchName}` : ""}`;
+  sheet.getCell("H12").value = row.invoiceNumber;
+  sheet.getCell("C15").value = row.cargoType;
+  sheet.getCell("E15").value = row.cartonCount;
+  sheet.getCell("H15").value = Number(row.shippingCost) || Number(row.cargoAmount);
+  const dir = path.join(config.storageLocalPath, "shidbar");
+  await mkdir(dir, { recursive: true });
+  const fileName = `bijak-${row.bijakNumber}.xlsx`;
+  const stored = path.join(dir, `${row.id}-${fileName}`);
+  await workbook.xlsx.writeFile(stored);
+  return { fileName, stored };
+}
+
+export async function receiveShidbarLoads(
+  account: { role: string },
+  input: { ids: string[]; distributorName?: string; warehouseName?: string; approvedAt?: string },
+) {
   requireAdmin(account);
-  const rows = await loadsByIds(ids);
-  if (rows.some((row) => row.status !== "REGISTERED")) throw Errors.conflict("فقط بار ثبت‌شده را می‌توان در انبار تحویل گرفت");
-  const now = new Date();
-  await prisma.shidbarLoad.updateMany({
-    where: { id: { in: ids } },
-    data: { status: "IN_WAREHOUSE", warehouseReceivedAt: now },
+  const distributorName = input.distributorName?.trim() ?? "";
+  if (distributorName.length < 2) throw Errors.validation({ distributorName: ["نام توزیع‌کننده را بنویسید"] });
+  const rows = await loadsByIds(input.ids);
+  if (rows.some((row) => row.status !== "REGISTERED")) throw Errors.conflict("فقط بار ثبت‌شده را می‌توان تأیید کرد");
+  const warehouseName = input.warehouseName?.trim();
+  if (warehouseName && !isWarehouseName(warehouseName)) throw Errors.validation({ warehouse: ["انبار را از فهرست انتخاب کنید"] });
+  const when = input.approvedAt ? new Date(`${input.approvedAt}T12:00:00`) : new Date();
+  for (const row of rows) {
+    const file = await writeBijakFile({ ...row, warehouseReceivedAt: when });
+    await prisma.shidbarLoad.update({
+      where: { id: row.id },
+      data: {
+        status: "IN_WAREHOUSE",
+        warehouseReceivedAt: when,
+        distributorName,
+        warehouseName: warehouseName || row.warehouseName,
+        bijakFileName: file.fileName,
+        bijakFilePath: file.stored,
+      },
+    });
+  }
+  return { updated: rows.length };
+}
+
+export async function readShidbarBijak(account: { id: string; role: string }, id: string) {
+  const row = await prisma.shidbarLoad.findFirst({
+    where: { id, ...(account.role === "ADMIN" ? {} : { supplierId: account.id }) },
   });
-  return { updated: ids.length };
+  if (!row) throw Errors.notFound();
+  if (!row.bijakFilePath) {
+    if (row.status === "REGISTERED") throw Errors.conflict("بیجک بعد از تأیید مدیر ساخته می‌شود");
+    const file = await writeBijakFile(row);
+    await prisma.shidbarLoad.update({ where: { id: row.id }, data: { bijakFileName: file.fileName, bijakFilePath: file.stored } });
+    row.bijakFilePath = file.stored;
+    row.bijakFileName = file.fileName;
+  }
+  const bytes = await readFile(row.bijakFilePath);
+  return { name: row.bijakFileName || "bijak.xlsx", bytes };
+}
+
+export async function saveShidbarCost(
+  account: { role: string },
+  id: string,
+  input: { costTitle?: string; costAmount?: number; costNote?: string },
+) {
+  requireAdmin(account);
+  const row = await prisma.shidbarLoad.findUnique({ where: { id } });
+  if (!row) throw Errors.notFound();
+  if (row.status !== "DELIVERED") throw Errors.conflict("هزینه برای بار رسیده‌به‌مقصد ثبت می‌شود");
+  const costTitle = input.costTitle?.trim() ?? "";
+  if (!(COST_TITLES as readonly string[]).includes(costTitle)) {
+    throw Errors.validation({ costTitle: ["عنوان هزینه را انتخاب کنید"] });
+  }
+  const costAmount = Number(input.costAmount);
+  if (!Number.isFinite(costAmount) || costAmount < 0) throw Errors.validation({ costAmount: ["مبلغ هزینه را درست بنویسید"] });
+  await prisma.shidbarLoad.update({
+    where: { id },
+    data: { costTitle, costAmount, costNote: input.costNote?.trim() || "" },
+  });
+  return { updated: true };
 }
 
 export async function assignShidbarLoads(account: { role: string }, input: AssignInput) {

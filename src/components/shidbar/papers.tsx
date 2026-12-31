@@ -120,6 +120,61 @@ export function BijakPaper({ row }: { row: ShidbarLoad }) {
   );
 }
 
+export function DriverStatementPaper({ row }: { row: ShidbarLoad }) {
+  const group = row.group?.length ? row.group : [row];
+  const paper = row.dispatch ?? {};
+  const date = row.departedAt || row.shipAt;
+  return (
+    <PaperFrame>
+      <Letterhead kicker="صورتحساب راننده" number={row.assignmentNumber || row.number} date={date} />
+      <p className="mt-4 text-sm leading-7">
+        صورتحساب راننده آقای {row.driverName || "………………"} به شماره ملی {paper.nationalId || "………………"} به شماره تماس {row.driverPhone || "………………"} دارنده خودرو {row.vehicleType || "………………"} به شماره پلاک {row.vehiclePlate || "………………"} دارنده گواهینامه پایه {paper.licenseGrade || "……"} صادره از {paper.licenseIssuer || "………………"} به مقصد {row.city || "………………"} در تاریخ {formatDate(date)} اعلام شده در برنامه {row.assignmentNumber || "………………"} موبایل ثبت شده در برنامه {row.driverPhone || "………………"}
+      </p>
+      <p className="text-sm leading-7">
+        صافی راننده: {formatMoney(group.reduce((sum, item) => sum + Number(item.shippingCost || 0), 0))} · شماره شبا راننده: {paper.ownerSheba || "IR………………"}
+      </p>
+      <p className="text-sm leading-7">
+        شماره تماس ۱: {paper.contact1Phone || "………………"} نسبت ۱: {paper.contact1Relation || "………………"} · شماره تماس ۲: {paper.contact2Phone || "………………"} نسبت ۲: {paper.contact2Relation || "………………"}
+      </p>
+      <p className="text-sm leading-7">
+        مالک خودرو آقای {paper.ownerName || "………………"} به شماره ملی {paper.ownerNationalId || "………………"} به شماره تماس {paper.ownerPhone || "………………"}
+      </p>
+      <table className="mt-4 w-full border-collapse text-xs">
+        <thead>
+          <tr className="bg-neutral-100">
+            {["ردیف", "فرستنده", "گیرنده", "نوع محموله", "تعداد کارتن", "تاریخ تحویل به فروشگاه", "ساعت تحویل به فروشگاه"].map((label) => (
+              <th key={label} className="border border-neutral-800 px-1 py-2">
+                {label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {group.map((item, index) => (
+            <tr key={item.id}>
+              <td className="border border-neutral-800 px-1 py-2 text-center">{index + 1}</td>
+              <td className="border border-neutral-800 px-1 py-2">{item.brandName}</td>
+              <td className="border border-neutral-800 px-1 py-2">{item.storeName}{item.branchName ? ` ${item.branchName}` : ""}</td>
+              <td className="border border-neutral-800 px-1 py-2">{item.cargoType}</td>
+              <td className="border border-neutral-800 px-1 py-2 text-center">{formatNumber(item.cartonCount)}</td>
+              <td className="border border-neutral-800 px-1 py-2">{formatDate(item.promisedDeliveryAt || item.shipAt)}</td>
+              <td className="border border-neutral-800 px-1 py-2">{item.deliveryTime || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {row.notes ? <p className="mt-3 text-sm">توضیحات پشتیبانی: {row.notes}</p> : <p className="mt-3 text-sm">توضیحات پشتیبانی:</p>}
+      <p className="mt-4 text-[11px] leading-6">
+        اینجانب آقای {row.driverName || "………………"} تعهد می‌نمایم که کلیه کالاهای تحویلی در این صورتحساب را به مقصد {row.city || "………………"} دقیقاً مطابق تاریخ و ساعت تحویل ذکرشده، صحیح و سالم و کامل تحویل دهم و رسیدهای دریافتی بابت هر فاکتور را به صورت واضح و خوانا در پیام‌رسان روبیکا ارسال نمایم. همچنین متعهد می‌گردم در صورت عدم تحویل کالاها در تاریخ و زمان ذکرشده، کلیه اقلام را به صورت صحیح و سالم با هزینه شخصی به مبدأ بارگیری بازگردانم و به دلیل خسارت وارده به شرکت، ۲۰٪ از مبلغ کل کرایه کسر گردد.
+      </p>
+      <p className="mt-2 text-[11px] leading-6">
+        کلیه کالاهای درج‌شده در این صورتحساب تا زمان تحویل در مقصد و ارسال رسید فروشگاه و یا بازگشت به مبدأ بارگیری نزد راننده امانت می‌باشد و هر گونه دخل و تصرف در کالاها به هر دلیل و عنوان خیانت در امانت محسوب شده و راننده متعهد به پرداخت خسارت بدون هیچ عذری به صاحبان کالا و شرکت حمل‌کننده می‌باشد.
+      </p>
+      <Signs labels={["امضای راننده", "مهر شرکت"]} />
+    </PaperFrame>
+  );
+}
+
 export function AnnouncementPaper({ row }: { row: ShidbarLoad }) {
   const group = row.group?.length ? row.group : [row];
   const paper = row.dispatch ?? {};

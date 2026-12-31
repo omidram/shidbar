@@ -2,7 +2,7 @@
 
 import { useParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { AnnouncementPaper, BijakPaper, ContractPaper, ExitPaper } from "@/components/shidbar/papers";
+import { AnnouncementPaper, BijakPaper, ContractPaper, DriverStatementPaper, ExitPaper } from "@/components/shidbar/papers";
 import { api } from "@/lib/api";
 import type { ShidbarLoad } from "@/components/shidbar/panel";
 
@@ -14,5 +14,6 @@ export default function Page() {
   if (params.kind === "assignment") return <AnnouncementPaper row={q.data} />;
   if (params.kind === "contract") return <ContractPaper row={q.data} />;
   if (params.kind === "exit") return <ExitPaper row={q.data} />;
+  if (params.kind === "driver") return <DriverStatementPaper row={q.data} />;
   return <BijakPaper row={q.data} />;
 }

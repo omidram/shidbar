@@ -24,8 +24,10 @@ import {
   loginShidbar,
   logoutShidbar,
   payShidbarStatement,
+  readShidbarBijak,
   readShidbarReceipt,
   receiveShidbarLoads,
+  saveShidbarCost,
   sessionCookie,
   shidbarReports,
   shidbarWorkbook,
@@ -162,8 +164,8 @@ export const routes: RouteDefinition[] = [
     path: "/shidbar/loads/receive",
     auth: false,
     async handler({ req, body }) {
-      const input = body as { ids?: string[] };
-      return receiveShidbarLoads(await accountFromRequest(req), input.ids ?? []);
+      const input = body as { ids?: string[]; distributorName?: string; warehouseName?: string; approvedAt?: string };
+      return receiveShidbarLoads(await accountFromRequest(req), { ids: input.ids ?? [], distributorName: input.distributorName, warehouseName: input.warehouseName, approvedAt: input.approvedAt });
     },
   },
   {
@@ -197,6 +199,28 @@ export const routes: RouteDefinition[] = [
     auth: false,
     async handler({ req, params, body }) {
       return uploadShidbarReceipt(await accountFromRequest(req), params.id, body as { fileName: string; fileBase64: string });
+    },
+  },
+  {
+    method: "GET",
+    path: "/shidbar/loads/:id/bijak",
+    auth: false,
+    async handler({ req, params }) {
+      const file = await readShidbarBijak(await accountFromRequest(req), params.id);
+      return new Response(new Uint8Array(file.bytes), {
+        headers: {
+          "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "Content-Disposition": `attachment; filename="${encodeURIComponent(file.name)}"`,
+        },
+      });
+    },
+  },
+  {
+    method: "POST",
+    path: "/shidbar/loads/:id/cost",
+    auth: false,
+    async handler({ req, params, body }) {
+      return saveShidbarCost(await accountFromRequest(req), params.id, body as { costTitle?: string; costAmount?: number; costNote?: string });
     },
   },
   {

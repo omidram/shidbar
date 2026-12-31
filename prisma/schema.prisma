@@ -45,6 +45,8 @@ model ShidbarLoad {
   invoiceNumber        String
   brandName            String
   storeName            String
+  branchName           String         @default("")
+  distributorName      String         @default("")
   cargoType            String
   cartonCount          Int
   cargoAmount          Decimal        @db.Decimal(18, 4)
@@ -78,6 +80,11 @@ model ShidbarLoad {
   invoiceIssuedAt      DateTime?
   deliveryReceiptName  String?
   deliveryReceiptPath  String?
+  bijakFileName        String?
+  bijakFilePath        String?
+  costTitle            String         @default("")
+  costAmount           Decimal        @default(0) @db.Decimal(18, 4)
+  costNote             String         @default("")
   warehouseReceivedAt  DateTime?
   departedAt           DateTime?
   arrivedAt            DateTime?
