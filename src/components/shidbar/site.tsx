@@ -254,55 +254,87 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         {children}
-        <footer className="bg-[#141b27] px-4 py-12 text-sm text-[#f7f1e6]">
-          <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-4">
+        <footer className="bg-[#0b1220] text-sm text-[#f7f1e6]">
+          <div className="border-b border-white/10 py-6">
+            <p className="mb-4 text-center text-sm font-bold text-[#e0b15a]">{lang === "fa" ? "برندهای طرف قرارداد" : "Contract brands"}</p>
+            <PartnerSlide />
+          </div>
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 md:grid-cols-4">
             <div>
-              <img src="/shidro-logo.png" alt="شیدرو" className="h-20 w-auto object-contain" />
-              <p className="mt-3 text-base font-black text-[#e0b15a]">{lang === "fa" ? SLOGAN : "Shidro, toward the destination"}</p>
+              <img src="/shidro-logo.png" alt="شیدرو" className="h-16 w-auto object-contain" />
+              <p className="mt-4 text-base font-black text-[#e0b15a]">{lang === "fa" ? SLOGAN : "Shidro, toward the destination"}</p>
               <p className="mt-3 leading-7 text-[#f7f1e6]/70">
                 {lang === "fa"
-                  ? "انبارداری، پخش و هماهنگی تحویل بار برای طرف‌های قرارداد. وضعیت هر بار از ثبت تا رسید مقصد در پنل دیده می‌شود."
-                  : "Warehousing, distribution and delivery coordination for contract partners."}
+                  ? "شیدرو انبار، پخش و هماهنگی تحویل بار را برای برندهای طرف قرارداد انجام می‌دهد و وضعیت هر بار را از ثبت تا رسید مقصد روشن نگه می‌دارد."
+                  : "Shidro warehouses, distributes and coordinates delivery for contract brands, and keeps each load clear from registration to proof of arrival."}
               </p>
             </div>
-            <div className="grid gap-2">
-              <p className="font-bold text-[#d4b483]">{lang === "fa" ? "خدماتی که ارائه می‌شود" : "What we provide"}</p>
-              {services.slice(0, 6).map((service) => (
-                <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/80 hover:text-white">
-                  {service.title[lang]}
-                </Link>
-              ))}
-            </div>
-            <div className="grid gap-2">
-              <p className="font-bold text-[#d4b483]">{lang === "fa" ? "طرف‌های قرارداد" : "Contract partners"}</p>
-              <div className="grid grid-cols-3 gap-2">
-                {CONTRACT_PARTNERS.map((partner) => (
-                  <span key={partner.name} className="grid h-12 place-items-center rounded-lg bg-white px-1">
-                    <img src={partner.logo} alt={partner.name} className="max-h-8 w-auto max-w-full object-contain" />
-                  </span>
+            <div>
+              <FooterTitle>{lang === "fa" ? "خدمات" : "Services"}</FooterTitle>
+              <div className="mt-4 grid gap-2">
+                {services.slice(0, 6).map((service) => (
+                  <Link key={service.slug} href={`/services/${service.slug}`} className="text-[#f7f1e6]/75 hover:text-white">
+                    {service.title[lang]}
+                  </Link>
                 ))}
               </div>
             </div>
-            <div className="grid gap-2">
-              <p className="font-bold text-[#d4b483]">{lang === "fa" ? "تماس" : "Contact"}</p>
-              <p className="leading-7 text-[#f7f1e6]/80">{lang === "fa" ? OFFICE_ADDRESS : "Tehran, old Qom road, km 6"}</p>
-              <p className="text-[#f7f1e6]/80">{lang === "fa" ? WAREHOUSE_ADDRESS : "Shourabad warehouse"}</p>
-              {SUPPORT_PHONES.map((phone) => (
-                <a key={phone} href={`tel:${phone}`} className="text-[#f7f1e6]/80 hover:text-white">
-                  {phone}
-                </a>
-              ))}
-              <Link href="/contact" className="mt-2 font-bold text-[#d4b483]">
-                {lang === "fa" ? "تماس با ما" : "Contact us"}
-              </Link>
+            <div>
+              <FooterTitle>{lang === "fa" ? "دسترسی" : "Links"}</FooterTitle>
+              <div className="mt-4 grid gap-2">
+                <Link href="/" className="text-[#f7f1e6]/75 hover:text-white">{lang === "fa" ? "صفحه اصلی" : "Home"}</Link>
+                <Link href="/about" className="text-[#f7f1e6]/75 hover:text-white">{lang === "fa" ? "درباره ما" : "About"}</Link>
+                <Link href="/contact" className="text-[#f7f1e6]/75 hover:text-white">{lang === "fa" ? "تماس با ما" : "Contact"}</Link>
+                <Link href="/request" className="text-[#f7f1e6]/75 hover:text-white">{lang === "fa" ? "درخواست خدمات" : "Service request"}</Link>
+                <Link href="/login" className="text-[#f7f1e6]/75 hover:text-white">{lang === "fa" ? "پورتال طرف قرارداد" : "Contract party portal"}</Link>
+              </div>
+            </div>
+            <div>
+              <FooterTitle>{lang === "fa" ? "ارتباط با ما" : "Contact"}</FooterTitle>
+              <div className="mt-4 grid gap-2 leading-7 text-[#f7f1e6]/75">
+                <p>{lang === "fa" ? `دفتر مرکزی: ${OFFICE_ADDRESS}` : "Head office: Tehran, old Qom road, km 6"}</p>
+                <p>{lang === "fa" ? WAREHOUSE_ADDRESS : "Shourabad warehouse"}</p>
+                {SUPPORT_PHONES.map((phone) => (
+                  <a key={phone} href={`tel:${phone}`} className="hover:text-white">
+                    {phone}
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="mx-auto mt-10 flex max-w-6xl border-t border-white/10 pt-6">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-white/10 px-4 py-6">
             <EnamadSeal />
+            <p className="text-xs text-[#f7f1e6]/55">{lang === "fa" ? "شیدرو، به سمت مقصد" : "Shidro, toward the destination"}</p>
           </div>
         </footer>
       </div>
     </LangContext.Provider>
+  );
+}
+
+function FooterTitle({ children }: { children: string }) {
+  return (
+    <p className="border-b border-[#e0b15a]/40 pb-2 text-base font-black text-[#e0b15a]">
+      {children}
+    </p>
+  );
+}
+
+function PartnerSlide() {
+  return (
+    <div className="partner-marquee overflow-hidden" dir="ltr">
+      <div className="partner-track">
+        {[...CONTRACT_PARTNERS, ...CONTRACT_PARTNERS].map((partner, index) => (
+          <div key={`${partner.name}-${index}`} className="grid h-24 w-40 shrink-0 place-items-center rounded-2xl bg-white px-3 shadow-[0_8px_20px_rgba(0,0,0,0.12)]">
+            {"logo" in partner && partner.logo ? (
+              <img src={partner.logo} alt={partner.name} className="max-h-16 w-auto max-w-full object-contain" />
+            ) : (
+              <span className="px-2 text-center text-sm font-black text-[#172033]">{partner.name}</span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -441,22 +473,8 @@ export function HomePage() {
               ? "برای هر بار این اطلاعات در پنل ثبت و پیگیری می‌شود: نام شرکت، فروشگاه، شعبه، مقصد، شماره فاکتور، مبلغ، تعداد کارتن، انبار، تاریخ تحویل، راننده و رسید."
               : "Each load keeps the company, store, branch, destination, invoice, amount, cartons, warehouse, delivery date, driver and receipt."}
           </p>
-          <div className="partner-marquee mt-8 overflow-hidden" dir="ltr">
-            <div className="partner-track">
-              {[...CONTRACT_PARTNERS, ...CONTRACT_PARTNERS].map((partner, index) => (
-                <div key={`${partner.name}-${index}`} className="grid h-28 w-44 shrink-0 place-items-center rounded-2xl border border-[#e6dfd2] bg-[#f7f4ee] px-4">
-                  <img src={partner.logo} alt={partner.name} className="max-h-16 w-auto max-w-full object-contain" />
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-            {CONTRACT_PARTNERS.map((partner) => (
-              <div key={partner.name} className="grid min-h-28 place-items-center rounded-2xl border border-[#e6dfd2] bg-white px-4 py-5 text-center">
-                <img src={partner.logo} alt={partner.name} className="max-h-16 w-auto max-w-full object-contain" />
-                <p className="mt-3 text-sm font-black">{partner.name}</p>
-              </div>
-            ))}
+          <div className="mt-8">
+            <PartnerSlide />
           </div>
         </div>
       </section>
